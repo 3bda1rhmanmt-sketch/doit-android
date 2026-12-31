@@ -22,14 +22,19 @@ jobs:
           rustup default stable
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-35" > /dev/null
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+          # The runner presets ANDROID_NDK to an older NDK, and Skia would pick its headers up.
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
           # Slint compiles a little Java: say exactly which Android jar, instead of letting it guess.
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/platforms/android-35/android.jar"
           echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar" >> "$GITHUB_ENV"
           cargo install cargo-ndk --version 4.1.2 --locked
+      # No ready-made Skia exists for 32-bit ARM, so it is compiled once and kept.
+      - uses: Swatinem/rust-cache@v2
+        with: { cache-on-failure: true }
       - name: Build for phones
         run: |
-          cargo ndk -t armeabi-v7a -o android/app/src/main/jniLibs build --release --lib
+          cargo ndk -P 26 -t armeabi-v7a -o android/app/src/main/jniLibs build --release --lib
           gradle -p android assembleRelease
           mkdir -p out && cp android/app/build/outputs/apk/release/app-release.apk out/DOIT.apk
       - name: Publish
@@ -39,7 +44,7 @@ jobs:
       - name: Build for the emulator
         run: |
           rm -rf android/app/src/main/jniLibs
-          cargo ndk -t x86_64 -o android/app/src/main/jniLibs build --release --lib
+          cargo ndk -P 26 -t x86_64 -o android/app/src/main/jniLibs build --release --lib
           gradle -p android assembleRelease
       - name: Allow hardware acceleration
         run: |
