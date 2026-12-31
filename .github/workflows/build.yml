@@ -23,6 +23,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-35" > /dev/null
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+          # Slint compiles a little Java: say exactly which Android jar, instead of letting it guess.
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/platforms/android-35/android.jar"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar" >> "$GITHUB_ENV"
           cargo install cargo-ndk --version 4.1.2 --locked
       - name: Build for phones
         run: |
