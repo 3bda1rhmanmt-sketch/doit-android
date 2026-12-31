@@ -1,0 +1,59 @@
+// A trial screen: does Arabic look right, does the keyboard type it, is touch smooth?
+import "fonts/Cairo.ttf";
+
+component Card inherits Rectangle {
+    border-radius: 24px;
+    background: #25262f;
+    drop-shadow-blur: 18px;
+    drop-shadow-color: #00000080;
+    drop-shadow-offset-y: 8px;
+}
+
+export component AppWindow inherits Window {
+    preferred-width: 380px;
+    preferred-height: 760px;
+    background: #1a1b21;
+    default-font-family: "Cairo";
+    default-font-size: 15px;
+
+    property <int> taps;
+
+    VerticalLayout {
+        padding: 20px;
+        padding-top: 48px;
+        spacing: 20px;
+        alignment: start;
+
+        Text { text: "DOIT · تجربة"; color: white; font-size: 26px; font-weight: 800; horizontal-alignment: right; }
+
+        Card {
+            VerticalLayout {
+                padding: 18px;
+                spacing: 12px;
+                Text { text: "اكتب مهمة بالعربي:"; color: #9a9cab; horizontal-alignment: right; }
+                Rectangle {
+                    height: 52px;
+                    border-radius: 16px;
+                    background: #1a1b21;
+                    field := TextInput {
+                        x: 14px;
+                        width: parent.width - 28px;
+                        height: parent.height;
+                        color: white;
+                        single-line: true;
+                        vertical-alignment: center;
+                        horizontal-alignment: right;
+                    }
+                }
+                Text { text: field.text == "" ? "لسه مكتبتش حاجة" : field.text; color: #6f9bff; font-weight: 700; horizontal-alignment: right; wrap: word-wrap; }
+            }
+        }
+
+        Card {
+            height: 64px;
+            background: touch.pressed ? #2f5fe0 : #3d74ff;
+            touch := TouchArea { clicked => { root.taps += 1; } }
+            Text { text: "دوس هنا: " + root.taps; color: white; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+        }
+    }
+}

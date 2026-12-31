@@ -1,0 +1,32 @@
+[package]
+name = "doit-android"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+
+[lib]
+name = "doit"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "preview"
+path = "src/preview.rs"
+
+[dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["backend-android-activity-06"] }
+
+# Only for looking at the screens on a computer.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["backend-winit-x11", "renderer-software"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
