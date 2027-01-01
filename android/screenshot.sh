@@ -42,6 +42,7 @@ sleep 6
 shown to-body-untyped
 adb exec-out screencap -p > out/untyped.png
 adb shell dumpsys input_method | grep -E 'mShowRequested|mInputShown|mServedView|mImeWindowVis|mShowExplicit' >> out/keyboard.txt
+adb shell dumpsys input_method | grep -A12 -E 'ShowHide|StartInput #|SoftInputShowHide' | tail -150 >> out/keyboard.txt
 adb shell input tap 540 291
 sleep 6
 shown to-title-untyped
