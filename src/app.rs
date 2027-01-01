@@ -1,0 +1,239 @@
+//! Connects the interface to the timer, the tasks and the database.
+use crate::clock::Instant;
+use crate::settings::Settings;
+use crate::tasks::{self, Task};
+use crate::timer::{self, Phase, Record, Timer};
+use crate::{App, FocusStore, L, Prefs, Result, Shell, TaskItem, TaskStore, Theme, database, geometry, lang};
+use chrono::Local;
+use rusqlite::Connection;
+use slint::{ComponentHandle, ModelRc, SharedString, Timer as UiTimer, TimerMode, VecModel};
+use std::cell::RefCell;
+use std::path::Path;
+use std::rc::Rc;
+use std::time::Duration;
+
+struct State {
+    conn: Connection,
+    settings: Settings,
+    timer: Timer,
+    /// The task removed last, while "undo" is still offered.
+    removed: Option<Task>,
+    awake: bool,
+}
+
+fn wall_ms() -> i64 {
+    Local::now().timestamp_millis()
+}
+
+impl State {
+    fn store_timer(&self) {
+        report(timer::store_state(&self.conn, &self.timer.save_state(Instant::now(), wall_ms())));
+    }
+
+    /// Records a session that ended `ago`.
+    fn log(&self, record: Option<Record>, ago: Duration) {
+        if let Some(record) = record {
+            let at = Local::now().naive_local() - chrono::Duration::from_std(ago).unwrap_or_default();
+            report(timer::log(&self.conn, &record, at));
+        }
+    }
+}
+
+fn report<T>(result: Result<T>) -> Option<T> {
+    result.map_err(|e| eprintln!("DOIT: {e}")).ok()
+}
+
+fn words(seconds: i64) -> String {
+    let minutes = seconds / 60;
+    match (minutes / 60, minutes % 60) {
+        (0, m) => format!("{m} د"),
+        (h, m) => format!("{h} س {m} د"),
+    }
+}
+
+fn show_timer(ui: &App, state: &mut State, keep_awake: &dyn Fn(bool)) {
+    let now = Instant::now();
+    let t = &state.timer;
+    let store = ui.global::<FocusStore>();
+    let clock = t.clock_secs(now);
+    store.set_minutes((clock / 60) as i32);
+    store.set_seconds((clock % 60) as i32);
+    store.set_progress(t.progress(now));
+    store.set_arc(geometry::arc(t.progress(now)).into());
+    store.set_phase(t.phase.index());
+    store.set_running(t.running());
+    store.set_paused(t.paused());
+    store.set_open(t.phase == Phase::Open);
+    store.set_can_extend(t.can_extend(now));
+    let s = &state.settings;
+    let names: Vec<SharedString> = (0..4).map(|i| Phase::from_index(i).name(s).into()).collect();
+    store.set_phase_label(names[t.phase.index() as usize].clone());
+    store.set_mode_names(ModelRc::new(VecModel::from(names)));
+    store.set_length((t.phase.duration(s).as_secs() / 60) as i32);
+
+    if state.awake != t.running() {
+        state.awake = t.running();
+        keep_awake(state.awake);
+    }
+}
+
+fn show_today(ui: &App, state: &State) {
+    let seconds = report(timer::seconds_on(&state.conn, Local::now().naive_local())).unwrap_or(0);
+    ui.global::<FocusStore>().set_today(words(seconds).into());
+}
+
+fn show_tasks(ui: &App, state: &State) {
+    let list = report(tasks::all(&state.conn)).unwrap_or_default();
+    let rows: Vec<TaskItem> = list
+        .iter()
+        .map(|t| TaskItem { id: t.id as i32, title: t.title.as_str().into(), done: t.done() })
+        .collect();
+    let store = ui.global::<TaskStore>();
+    store.set_left(list.iter().filter(|t| !t.done()).count() as i32);
+    store.set_items(ModelRc::new(VecModel::from(rows)));
+}
+
+pub fn run(path: &Path, keep_awake: impl Fn(bool) + 'static) -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let conn = database::open(path)?;
+    let settings = Settings::load(&conn)?;
+    lang::set_arabic(true);
+    let (timer, finished) = match timer::load_state(&conn) {
+        Some(stored) => Timer::restore(&stored, &settings, Instant::now(), wall_ms()),
+        None => (Timer::new(&settings), None),
+    };
+    let ui = App::new()?;
+    let state = Rc::new(RefCell::new(State { conn, settings, timer, removed: None, awake: false }));
+    let keep_awake: Rc<dyn Fn(bool)> = Rc::new(keep_awake);
+    ui.global::<L>().set_rtl(true);
+    ui.global::<Shell>().on_liquid(|level, wave| geometry::liquid(level, wave, [0.0; 3]).into());
+    ui.global::<Theme>().set_mix(if state.borrow().settings.dark { 1.0 } else { 0.0 });
+    if let Some((record, ago)) = finished {
+        let s = state.borrow();
+        s.log(Some(record), ago);
+        s.store_timer();
+        ui.global::<FocusStore>().set_finished(true);
+    }
+
+    // Every callback borrows the shared state, then redraws what it changed.
+    macro_rules! on {
+        ($global:ident, $callback:ident, |$ui:ident, $s:ident $(, $arg:ident)*| $body:block) => {{
+            let (weak, state, keep_awake) = (ui.as_weak(), state.clone(), keep_awake.clone());
+            ui.global::<$global>().$callback(move |$($arg),*| {
+                let Some($ui) = weak.upgrade() else { return };
+                let mut $s = state.borrow_mut();
+                $body
+                show_timer(&$ui, &mut $s, keep_awake.as_ref());
+            });
+        }};
+    }
+
+    on!(FocusStore, on_toggle, |ui, s| {
+        s.timer.toggle(Instant::now());
+        ui.global::<FocusStore>().set_finished(false);
+        s.store_timer();
+    });
+    on!(FocusStore, on_reset, |ui, s| {
+        let st = &mut *s;
+        let record = st.timer.reset(&st.settings, Instant::now());
+        st.log(record, Duration::ZERO);
+        st.store_timer();
+        show_today(&ui, st);
+    });
+    on!(FocusStore, on_select, |ui, s, index| {
+        let st = &mut *s;
+        let record = st.timer.select(Phase::from_index(index), &st.settings, Instant::now());
+        st.log(record, Duration::ZERO);
+        st.store_timer();
+        ui.global::<FocusStore>().set_finished(false);
+        show_today(&ui, st);
+    });
+    on!(FocusStore, on_extend, |ui, s| {
+        let _ = &ui;
+        s.timer.extend(Instant::now());
+        s.store_timer();
+    });
+    on!(FocusStore, on_adjust, |ui, s, delta| {
+        let _ = &ui;
+        let st = &mut *s;
+        let field = match st.timer.phase {
+            Phase::Long => &mut st.settings.long_min,
+            Phase::Custom => &mut st.settings.custom_min,
+            Phase::Open => return,
+            _ => &mut st.settings.short_min,
+        };
+        // Single minutes at the bottom, fives from there up.
+        let step = if *field <= 5 && delta < 0 || *field < 5 { 1 } else { 5 };
+        *field = field.saturating_add_signed(delta * step).max(1);
+        st.settings = st.settings.clone().clamped();
+        st.timer.apply_settings(&st.settings);
+        report(st.settings.save(&st.conn));
+        st.store_timer();
+    });
+    on!(TaskStore, on_add, |ui, s, title| {
+        let task = Task { title: title.into(), priority: 1, ..Task::default() };
+        if !task.title.trim().is_empty() {
+            report(tasks::save(&s.conn, &task, Local::now().naive_local()));
+            show_tasks(&ui, &s);
+        }
+    });
+    on!(TaskStore, on_toggle, |ui, s, id| {
+        report(tasks::toggle(&s.conn, id.into(), Local::now().naive_local()));
+        show_tasks(&ui, &s);
+    });
+    on!(TaskStore, on_remove, |ui, s, id| {
+        s.removed = report(tasks::get(&s.conn, id.into()));
+        report(tasks::delete(&s.conn, id.into()));
+        ui.global::<TaskStore>().set_can_undo(s.removed.is_some());
+        show_tasks(&ui, &s);
+    });
+    on!(TaskStore, on_undo, |ui, s| {
+        if let Some(task) = s.removed.take() {
+            report(tasks::restore(&s.conn, &task, Local::now().naive_local()));
+        }
+        ui.global::<TaskStore>().set_can_undo(false);
+        show_tasks(&ui, &s);
+    });
+    on!(TaskStore, on_forget, |ui, s| {
+        s.removed = None;
+        ui.global::<TaskStore>().set_can_undo(false);
+    });
+    {
+        let (weak, state) = (ui.as_weak(), state.clone());
+        ui.global::<Prefs>().on_toggle_theme(move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let mut s = state.borrow_mut();
+            s.settings.dark = !s.settings.dark;
+            report(s.settings.save(&s.conn));
+            ui.global::<Theme>().set_mix(if s.settings.dark { 1.0 } else { 0.0 });
+        });
+    }
+
+    show_timer(&ui, &mut state.borrow_mut(), keep_awake.as_ref());
+    show_today(&ui, &state.borrow());
+    show_tasks(&ui, &state.borrow());
+
+    // Four looks a second keep the seconds honest without costing anything.
+    let tick = UiTimer::default();
+    let (weak, shared) = (ui.as_weak(), state.clone());
+    let awake = keep_awake.clone();
+    tick.start(TimerMode::Repeated, Duration::from_millis(250), move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let mut s = shared.borrow_mut();
+        if !s.timer.running() {
+            return;
+        }
+        let now = Instant::now();
+        let st = &mut *s;
+        let ago = st.timer.overdue(now);
+        if let Some(record) = st.timer.poll(&st.settings, now) {
+            st.log(Some(record), ago);
+            st.store_timer();
+            ui.global::<FocusStore>().set_finished(true);
+            show_today(&ui, st);
+        }
+        show_timer(&ui, st, awake.as_ref());
+    });
+
+    ui.run()?;
+    Ok(())
+}

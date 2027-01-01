@@ -1,0 +1,34 @@
+// DOIT visual identity: charcoal with blue only, or white with orange only.
+// `mix` runs from 0 (light) to 1 (dark) so themes cross-fade.
+export global Theme {
+    in-out property <float> mix: 1;
+    pure function blend(dark: color, light: color) -> color {
+        return dark.mix(light, root.mix);
+    }
+    out property <color> bg: blend(#191a20, #f7f7f7);
+    out property <color> surface: blend(#252631, #ffffff);
+    out property <color> surface-top: blend(#292a36, #ffffff);
+    out property <color> surface-bottom: blend(#21222c, #fbfbfb);
+    out property <color> well: blend(#1b1c23, #efefef);
+    out property <color> text: blend(#f4f4f7, #202020);
+    out property <color> text2: blend(#a9aab6, #5a5a5a);
+    out property <color> hi: blend(#ffffff0d, #ffffff);
+    out property <color> lo: blend(#00000073, #00000021);
+    out property <color> in-lo: blend(#000000a0, #00000030);
+    out property <color> in-hi: blend(#ffffff0c, #ffffff);
+    out property <color> line: blend(#ffffff0a, #00000010);
+    // one hue per theme, in four strengths
+    out property <color> accent: blend(#3d74ff, #ff7a1a);
+    out property <color> accent2: blend(#7ea4ff, #ee6c0a);
+    out property <color> strong: blend(#a9c2ff, #d95a00);
+    out property <color> soft: blend(#33508f, #ffc38f);
+    out property <color> glow: accent.with-alpha(0.42);
+    out property <brush> accent-fill: @linear-gradient(130deg, blend(#6f9bff, #ffa04d) 0%, accent 55%, blend(#2c5be0, #f56a00) 100%);
+}
+
+// Interface language. `ord(n)` is used as `layout-order` to mirror a row for Arabic.
+export global L {
+    in-out property <bool> rtl;
+    pure public function t(en: string, ar: string) -> string { return root.rtl ? ar : en; }
+    pure public function ord(index: int) -> int { return root.rtl ? -index : index; }
+}

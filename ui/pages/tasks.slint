@@ -1,0 +1,68 @@
+import { Theme, L } from "../theme.slint";
+import { Neu, Button, Check, Field, Label, Muted, Scroll } from "../widgets.slint";
+import { TaskStore } from "../store.slint";
+
+export component TasksPage inherits VerticalLayout {
+    spacing: 10px;
+    HorizontalLayout {
+        height: 48px;
+        spacing: 12px;
+        field := Field {
+            height: 48px;
+            font-size: 15px;
+            placeholder: "مهمة جديدة…";
+            horizontal-stretch: 1;
+            accepted => { root.add(); }
+        }
+        Button {
+            layout-order: L.ord(1);
+            width: 48px; min-height: 48px; primary: true; has-icon: true;
+            icon: @image-url("../icons/plus.svg");
+            label: "إضافة";
+            clicked => { root.add(); }
+        }
+    }
+    function add() {
+        TaskStore.add(field.text);
+        field.text = "";
+    }
+    Muted { height: 20px; text: TaskStore.items.length == 0 ? "لسه مفيش مهام" : "المتبقي: " + TaskStore.left; font-size: 13px; }
+    Scroll {
+        vertical-stretch: 1;
+        pad: 6px;
+        gap: 12px;
+        for task in TaskStore.items: Neu {
+            // long titles wrap instead of being cut off on a narrow screen
+            height: max(58px, row.preferred-height);
+            radius: 20px;
+            depth: 4px;
+            row := HorizontalLayout {
+                padding: 14px;
+                padding-top: 9px;
+                padding-bottom: 9px;
+                spacing: 12px;
+                VerticalLayout { alignment: center; Check { checked: task.done; label: task.title; toggled => { TaskStore.toggle(task.id); } } }
+                Label { layout-order: L.ord(1); horizontal-stretch: 1; text: task.title; wrap: word-wrap; overflow: clip; font-size: 15px; color: task.done ? Theme.text2 : Theme.text; }
+                VerticalLayout { layout-order: L.ord(2); alignment: center; Button {
+                    width: 40px; min-height: 40px; flat: true; has-icon: true; icon-size: 18px; tint: Theme.text2;
+                    icon: @image-url("../icons/trash.svg");
+                    label: "مسح";
+                    clicked => { TaskStore.remove(task.id); }
+                } }
+            }
+        }
+    }
+    if TaskStore.can-undo: Neu {
+        height: 52px;
+        radius: 18px;
+        depth: 4px;
+        Timer { interval: 6s; running: true; triggered => { TaskStore.forget(); } }
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 16px;
+            spacing: 10px;
+            Label { text: "المهمة اتمسحت"; horizontal-stretch: 1; }
+            VerticalLayout { layout-order: L.ord(1); alignment: center; Button { width: 90px; min-height: 36px; text: "تراجع"; tint: Theme.accent2; clicked => { TaskStore.undo(); } } }
+        }
+    }
+}

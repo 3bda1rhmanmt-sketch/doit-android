@@ -1,6 +1,6 @@
 [package]
 name = "doit-android"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
 
@@ -13,6 +13,10 @@ name = "preview"
 path = "src/preview.rs"
 
 [dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+thiserror = "2"
+libc = "0.2"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2"] }
 
 [target.'cfg(target_os = "android")'.dependencies]

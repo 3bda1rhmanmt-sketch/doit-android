@@ -1,0 +1,38 @@
+export struct TaskItem { id: int, title: string, done: bool }
+
+export global FocusStore {
+    in property <int> minutes: 25;
+    in property <int> seconds;
+    in property <float> progress;
+    in property <string> arc;
+    in-out property <int> phase;
+    in property <string> phase-label;
+    in property <[string]> mode-names;
+    in property <int> length: 25;
+    in property <bool> running;
+    in property <bool> paused;
+    in property <bool> open;
+    in property <bool> can-extend;
+    in-out property <bool> finished;
+    in property <string> today;
+    callback toggle();
+    callback reset();
+    callback extend();
+    callback select(int);
+    callback adjust(int);
+}
+
+export global TaskStore {
+    in property <[TaskItem]> items;
+    in property <int> left;
+    in-out property <bool> can-undo;
+    callback add(string);
+    callback toggle(int);
+    callback remove(int);
+    callback undo();
+    callback forget();
+}
+
+export global Prefs {
+    callback toggle-theme();
+}

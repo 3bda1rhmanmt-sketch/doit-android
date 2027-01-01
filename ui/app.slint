@@ -1,59 +1,39 @@
-// A trial screen: does Arabic look right, does the keyboard type it, is touch smooth?
 import "fonts/Cairo.ttf";
+import { Theme, L } from "theme.slint";
+import { Button, Segmented, Title } from "widgets.slint";
+import { TimerPage, Shell } from "pages/timer.slint";
+import { TasksPage } from "pages/tasks.slint";
+import { Prefs } from "store.slint";
+export { Theme, L }
+export { FocusStore, TaskStore, TaskItem, Prefs } from "store.slint";
+export { Shell }
 
-component Card inherits Rectangle {
-    border-radius: 24px;
-    background: #25262f;
-    drop-shadow-blur: 18px;
-    drop-shadow-color: #00000080;
-    drop-shadow-offset-y: 8px;
-}
-
-export component AppWindow inherits Window {
-    preferred-width: 380px;
-    preferred-height: 760px;
-    background: #1a1b21;
+export component App inherits Window {
+    title: "DOIT";
+    preferred-width: 360px;
+    preferred-height: 690px;
+    background: Theme.bg;
     default-font-family: "Cairo";
-    default-font-size: 15px;
-
-    property <int> taps;
+    property <int> page;
 
     VerticalLayout {
-        padding: 20px;
-        padding-top: 48px;
-        spacing: 20px;
-        alignment: start;
-
-        Text { text: "DOIT · تجربة"; color: white; font-size: 26px; font-weight: 800; horizontal-alignment: right; }
-
-        Card {
-            VerticalLayout {
-                padding: 18px;
-                spacing: 12px;
-                Text { text: "اكتب مهمة بالعربي:"; color: #9a9cab; horizontal-alignment: right; }
-                Rectangle {
-                    height: 52px;
-                    border-radius: 16px;
-                    background: #1a1b21;
-                    field := TextInput {
-                        x: 14px;
-                        width: parent.width - 28px;
-                        height: parent.height;
-                        color: white;
-                        single-line: true;
-                        vertical-alignment: center;
-                        horizontal-alignment: right;
-                    }
-                }
-                Text { text: field.text == "" ? "لسه مكتبتش حاجة" : field.text; color: #6f9bff; font-weight: 700; horizontal-alignment: right; wrap: word-wrap; }
+        padding: 18px;
+        padding-top: 10px;
+        padding-bottom: 14px;
+        spacing: 14px;
+        HorizontalLayout {
+            height: 44px;
+            Title { text: root.page == 0 ? "العداد" : "المهام"; horizontal-stretch: 1; }
+            Button {
+                layout-order: L.ord(1);
+                width: 44px; min-height: 44px; has-icon: true;
+                icon: Theme.mix > 0.5 ? @image-url("icons/sun.svg") : @image-url("icons/moon.svg");
+                label: "الوضع الفاتح أو الغامق";
+                clicked => { Prefs.toggle-theme(); }
             }
         }
-
-        Card {
-            height: 64px;
-            background: touch.pressed ? #2f5fe0 : #3d74ff;
-            touch := TouchArea { clicked => { root.taps += 1; } }
-            Text { text: "دوس هنا: " + root.taps; color: white; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-        }
+        if root.page == 0: TimerPage { vertical-stretch: 1; }
+        if root.page == 1: TasksPage { vertical-stretch: 1; }
+        Segmented { height: 52px; options: ["العداد", "المهام"]; current <=> root.page; }
     }
 }

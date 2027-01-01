@@ -32,6 +32,10 @@ jobs:
       # No ready-made Skia exists for 32-bit ARM, so it is compiled once and kept.
       - uses: Swatinem/rust-cache@v2
         with: { cache-on-failure: true }
+      # One signing key for every build, so a new version installs over the old one and keeps
+      # its data. Gradle makes it the first time; the Actions cache (not the public code) keeps it.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: signing-key-v1 }
       - name: Build for phones
         run: |
           cargo ndk -P 26 -t armeabi-v7a -o android/app/src/main/jniLibs build --release --lib
@@ -61,5 +65,5 @@ jobs:
         run: |
           git config user.name ci && git config user.email ci@localhost
           git checkout --orphan shots && git rm -rfq --cached . 
-          cp out/screen.png out/log.txt . && git add screen.png log.txt
+          cp out/screen.png out/reopen.png out/log.txt . && git add screen.png reopen.png log.txt
           git commit -qm "build ${{ github.run_number }}" && git push -f origin shots
