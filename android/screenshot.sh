@@ -19,7 +19,8 @@ sleep 2
 adb shell input tap 650 305
 sleep 3
 adb shell input text buymilk
-adb shell input keyevent KEYCODE_ENTER
+# The + button, while the keyboard still holds the word as unfinished.
+adb shell input tap 110 305
 sleep 3
 adb exec-out screencap -p > out/tasks.png
 adb logcat -d | grep -iE 'doit|slint|fatal|panic' | tail -100 > out/log.txt || true

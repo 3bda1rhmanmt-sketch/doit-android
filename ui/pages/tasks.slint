@@ -23,8 +23,10 @@ export component TasksPage inherits VerticalLayout {
         }
     }
     function add() {
+        field.commit();
         TaskStore.add(field.text);
         field.text = "";
+        field.take-focus();
     }
     Muted { height: 20px; text: TaskStore.items.length == 0 ? "لسه مفيش مهام" : "المتبقي: " + TaskStore.left; font-size: 13px; }
     Scroll {
