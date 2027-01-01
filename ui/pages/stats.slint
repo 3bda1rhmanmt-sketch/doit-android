@@ -1,0 +1,126 @@
+import { Theme, L } from "../theme.slint";
+import { Neu, Well, Label, Muted, Heading, Segmented, Scroll, Feedback } from "../widgets.slint";
+import { StatsStore, BarRow } from "../store.slint";
+
+component Tile inherits Neu {
+    in property <string> caption;
+    in property <string> value;
+    in property <string> note;
+    radius: 20px;
+    depth: 4px;
+    height: self.note == "" ? 92px : 108px;
+    horizontal-stretch: 1;
+    VerticalLayout {
+        padding: 10px;
+        alignment: center;
+        spacing: 2px;
+        Muted { text: root.caption; font-size: 12px; }
+        Label { text: root.value; font-size: 20px; font-weight: 800; }
+        if root.note != "": Muted { text: root.note; font-size: 11px; }
+    }
+}
+
+// Capsule columns that fill from the bottom. A tap shows a column's figure.
+component Columns inherits Rectangle {
+    in property <[BarRow]> bars;
+    in property <bool> tasks;
+    in property <float> goal: -1;
+    property <int> picked: -1;
+    changed bars => { self.picked = -1; }
+    HorizontalLayout {
+        for bar[i] in root.bars: col := Rectangle {
+            layout-order: L.ord(i);
+            horizontal-stretch: 1;
+            property <bool> named: root.picked == i || (root.picked < 0 && bar.current);
+            VerticalLayout {
+                spacing: 6px;
+                Label {
+                    height: 16px;
+                    horizontal-alignment: center;
+                    font-size: 11px;
+                    font-weight: 800;
+                    text: !col.named ? "" : root.tasks ? bar.tasks : bar.text;
+                }
+                Rectangle {
+                    vertical-stretch: 1;
+                    property <length> thick: min(root.tasks ? 16px : 26px, self.width - 8px);
+                    property <float> amount: root.tasks ? bar.tasks-value : bar.value;
+                    Well { x: (parent.width - self.width) / 2; width: parent.thick; height: 100%; radius: self.width / 2; }
+                    Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: parent.height - self.height - 3px;
+                        width: parent.thick - 6px;
+                        height: parent.amount > 0 ? max(self.width, (parent.height - 6px) * parent.amount) : 0px;
+                        border-radius: self.width / 2;
+                        background: Theme.accent-fill;
+                        drop-shadow-blur: 8px;
+                        drop-shadow-color: Theme.glow;
+                    }
+                }
+                Muted { height: 18px; text: bar.label; horizontal-alignment: center; font-size: 11px; color: bar.current ? Theme.strong : Theme.text2; }
+            }
+            TouchArea { clicked => { Feedback.tick(); root.picked = i; } }
+        }
+    }
+    // the daily or weekly goal, laid over the wells
+    if root.goal >= 0: Rectangle {
+        y: 25px + (root.height - 52px) * (1 - root.goal);
+        height: 1px;
+        for i in floor(root.width / 12px): Rectangle { x: i * 12px; width: 6px; height: 1px; background: Theme.text2.with-alpha(0.6); }
+    }
+}
+
+export component StatsPage inherits Scroll {
+    gap: 14px;
+    pad: 6px;
+
+    Segmented { height: 40px; options: ["يوم", "أسبوع", "شهر"]; current <=> StatsStore.range; chosen => { StatsStore.refresh(); } }
+    Neu {
+        height: 280px;
+        VerticalLayout {
+            padding: 16px;
+            spacing: 8px;
+            Muted { text: "وقت التركيز"; font-size: 12px; }
+            HorizontalLayout {
+                height: 42px;
+                spacing: 10px;
+                Label { text: StatsStore.range-focus; font-size: 28px; font-weight: 800; vertical-alignment: center; }
+                Rectangle { layout-order: L.ord(1); horizontal-stretch: 1; }
+                if StatsStore.delta != "": VerticalLayout {
+                    layout-order: L.ord(2);
+                    alignment: center;
+                    Rectangle {
+                        width: 72px; height: 26px; border-radius: 13px;
+                        background: (StatsStore.delta-up ? Theme.accent : Theme.strong).with-alpha(0.16);
+                        Text { text: StatsStore.delta; color: StatsStore.delta-up ? Theme.accent2 : Theme.strong; font-size: 12px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+                    }
+                }
+            }
+            Muted { text: StatsStore.goal-text; font-size: 11px; }
+            Columns { bars: StatsStore.bars; goal: StatsStore.goal-line; vertical-stretch: 1; }
+        }
+    }
+    HorizontalLayout {
+        height: 108px;
+        spacing: 14px;
+        Tile { caption: "المهام المنجزة"; value: StatsStore.completed-total; note: "النهارده: " + StatsStore.completed-today; }
+        Tile { height: 108px; layout-order: L.ord(1); caption: "نسبة الإنجاز"; value: StatsStore.completion-rate + "%"; }
+    }
+    HorizontalLayout {
+        height: 92px;
+        spacing: 14px;
+        Tile { caption: "جلسات التركيز"; value: StatsStore.sessions; }
+        Tile { layout-order: L.ord(1); caption: "أيام ورا بعض"; value: StatsStore.streak; }
+    }
+    Neu {
+        height: 200px;
+        VerticalLayout {
+            padding: 16px;
+            spacing: 8px;
+            Heading { text: "المهام اللي خلصت"; height: 22px; }
+            Columns { bars: StatsStore.bars; tasks: true; vertical-stretch: 1; }
+        }
+    }
+    Tile { caption: "الأسبوع ده"; value: StatsStore.week-focus; note: StatsStore.week-compare; }
+    Tile { caption: "الشهر ده"; value: StatsStore.month-focus; note: StatsStore.month-compare; }
+}

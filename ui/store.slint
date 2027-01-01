@@ -65,3 +65,26 @@ export global TaskStore {
 export global Prefs {
     callback toggle-theme();
 }
+
+export struct BarRow { label: string, value: float, text: string, current: bool, tasks: int, tasks-value: float }
+
+export global StatsStore {
+    // 0 day, 1 week, 2 month
+    in-out property <int> range: 1;
+    in property <[BarRow]> bars;
+    in property <float> goal-line: -1;
+    in property <string> goal-text;
+    in property <string> range-focus;
+    in property <string> delta;
+    in property <bool> delta-up;
+    in property <int> completed-total;
+    in property <int> completed-today;
+    in property <int> completion-rate;
+    in property <int> sessions;
+    in property <string> streak;
+    in property <string> week-focus;
+    in property <string> week-compare;
+    in property <string> month-focus;
+    in property <string> month-compare;
+    callback refresh();
+}

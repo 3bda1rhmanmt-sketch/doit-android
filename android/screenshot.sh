@@ -14,7 +14,7 @@ adb shell am start -n app.doit/android.app.NativeActivity
 sleep 8
 adb exec-out screencap -p > out/reopen.png
 # Use it a little: open the tasks tab, type a task, add it.
-adb shell input tap 540 1694
+adb shell input tap 667 1694
 sleep 2
 # Twice: the second proves the field really was emptied after the first.
 for word in first second; do
@@ -26,9 +26,18 @@ for word in first second; do
   sleep 4
 done
 adb exec-out screencap -p > out/tasks.png
+# Finish one task, then look at the statistics.
+adb shell input tap 960 425
+sleep 2
+adb shell input tap 163 1694
+sleep 4
+adb exec-out screencap -p > out/stats.png
+adb shell input swipe 540 1400 540 400 400
+sleep 4
+adb exec-out screencap -p > out/stats2.png
 # A note: create, write in the title and the body, then the phone's Back button.
 shown() { echo "$1 $(adb shell dumpsys input_method | grep -o 'mInputShown=[a-z]*' | head -1)" >> out/keyboard.txt; }
-adb shell input tap 212 1694
+adb shell input tap 415 1694
 sleep 2
 adb shell input tap 110 305
 sleep 3
@@ -73,7 +82,7 @@ adb shell am start -n app.doit/android.app.NativeActivity
 sleep 8
 
 # A one-minute session, then the app is closed: the notification and the alarm must remain.
-adb shell input tap 868 1694
+adb shell input tap 919 1694
 sleep 2
 for i in 1 2 3 4 5 6 7 8; do adb shell input tap 324 1440; sleep 1; done
 adb shell input tap 540 1240

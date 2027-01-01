@@ -7,10 +7,12 @@ pub mod geometry;
 pub mod lang;
 pub mod notes;
 pub mod settings;
+pub mod statistics;
 pub mod tasks;
 pub mod timer;
 mod app;
 mod notes_ui;
+mod stats_ui;
 #[cfg(target_os = "android")]
 mod phone;
 

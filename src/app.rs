@@ -43,6 +43,10 @@ fn wall_ms() -> i64 {
 }
 
 impl State {
+    pub(crate) fn goal_min(&self) -> u32 {
+        self.settings.goal_min
+    }
+
     fn store_timer(&self) {
         report(timer::store_state(&self.conn, &self.timer.save_state(Instant::now(), wall_ms())));
     }
@@ -267,6 +271,7 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
     show_tasks(&ui, &state.borrow());
 
     crate::notes_ui::wire(&ui, &state);
+    crate::stats_ui::wire(&ui, &state);
 
     // Four looks a second keep the seconds honest without costing anything.
     let tick = UiTimer::default();
@@ -288,6 +293,7 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
             st.announced = Session::default();
             ui.global::<FocusStore>().set_finished(true);
             show_today(&ui, st);
+            crate::stats_ui::show(&ui, st);
         }
         show_timer(&ui, st, around.as_ref());
     });
