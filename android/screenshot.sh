@@ -16,11 +16,14 @@ adb exec-out screencap -p > out/reopen.png
 # Use it a little: open the tasks tab, type a task, add it.
 adb shell input tap 300 1690
 sleep 2
-adb shell input tap 650 305
-sleep 3
-adb shell input text buymilk
-# The + button, while the keyboard still holds the word as unfinished.
-adb shell input tap 110 305
-sleep 3
+# Twice: the second proves the field really was emptied after the first.
+for word in first second; do
+  adb shell input tap 650 305
+  sleep 6
+  adb shell input text "$word"
+  sleep 2
+  adb shell input tap 110 305
+  sleep 4
+done
 adb exec-out screencap -p > out/tasks.png
 adb logcat -d | grep -iE 'doit|slint|fatal|panic' | tail -100 > out/log.txt || true

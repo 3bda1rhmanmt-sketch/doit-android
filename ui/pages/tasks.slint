@@ -25,8 +25,8 @@ export component TasksPage inherits VerticalLayout {
     function add() {
         field.commit();
         TaskStore.add(field.text);
+        // the keyboard stays closed: reopening it at once brings the old word back with it
         field.text = "";
-        field.take-focus();
     }
     Muted { height: 20px; text: TaskStore.items.length == 0 ? "لسه مفيش مهام" : "المتبقي: " + TaskStore.left; font-size: 13px; }
     Scroll {
