@@ -33,9 +33,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { cache-on-failure: true }
       # One signing key for every build, so a new version installs over the old one and keeps
-      # its data. Gradle makes it the first time; the Actions cache (not the public code) keeps it.
+      # its data. It is made once and kept in the Actions cache, never in the public code.
       - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: signing-key-v1 }
+        with: { path: android/signing, key: signing-key-v2 }
+      - name: Make the signing key if there is none yet
+        run: |
+          mkdir -p android/signing
+          k=android/signing/doit.keystore
+          [ -f "$k" ] || keytool -genkeypair -keystore "$k" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=DOIT"
+          keytool -list -keystore "$k" -storepass android | grep -i fingerprint
       - name: Build for phones
         run: |
           cargo ndk -P 26 -t armeabi-v7a -o android/app/src/main/jniLibs build --release --lib

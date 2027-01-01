@@ -8,10 +8,11 @@ android {
         applicationId = "app.doit"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.2.0"
     }
-    // Signed with the throwaway debug key for now: each new build needs the old one uninstalled first.
+    // The build workflow provides this key; its passwords are Android's public debug defaults.
+    signingConfigs.getByName("debug") { storeFile = rootProject.file("signing/doit.keystore") }
     buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
     packaging { jniLibs { useLegacyPackaging = true } }
 }
