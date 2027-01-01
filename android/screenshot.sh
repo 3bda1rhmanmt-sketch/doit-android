@@ -41,8 +41,6 @@ adb shell input tap 540 640
 sleep 6
 shown to-body-untyped
 adb exec-out screencap -p > out/untyped.png
-adb shell dumpsys input_method | grep -E 'mShowRequested|mInputShown|mServedView|mImeWindowVis|mShowExplicit' >> out/keyboard.txt
-adb shell dumpsys input_method | grep -A12 -E 'ShowHide|StartInput #|SoftInputShowHide' | tail -150 >> out/keyboard.txt
 adb shell input tap 540 291
 sleep 6
 shown to-title-untyped
@@ -89,4 +87,4 @@ adb exec-out screencap -p > out/running.png
 sleep 70
 adb shell pidof app.doit > out/pid.txt || echo closed > out/pid.txt
 adb exec-out screencap -p > out/done.png
-adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime|InputMethod' | tail -400 > out/log.txt || true
+adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -100 > out/log.txt || true
