@@ -12,6 +12,21 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
+/// What the app needs from the device around it.
+pub trait Phone {
+    fn keep_awake(&self, on: bool);
+    /// The running session changed: arrange its end alarm and notification, or remove them.
+    fn announce(&self, session: &Session);
+}
+
+/// A running session in wall-clock milliseconds; both times are zero when nothing runs.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Session {
+    pub end_at: i64,
+    pub started_at: i64,
+    pub mode: String,
+}
+
 struct State {
     conn: Connection,
     settings: Settings,
@@ -19,6 +34,8 @@ struct State {
     /// The task removed last, while "undo" is still offered.
     removed: Option<Task>,
     awake: bool,
+    /// What the phone was last told.
+    announced: Session,
 }
 
 fn wall_ms() -> i64 {
@@ -39,6 +56,36 @@ impl State {
     }
 }
 
+impl State {
+    fn session(&self) -> Session {
+        let t = &self.timer;
+        if !t.running() {
+            return Session::default();
+        }
+        let now = Instant::now();
+        let mode = t.phase.name(&self.settings);
+        if t.phase == Phase::Open {
+            Session { started_at: wall_ms() - t.clock_secs(now) as i64 * 1000, mode, ..Session::default() }
+        } else {
+            Session { end_at: wall_ms() + t.remaining(now).as_millis() as i64, mode, ..Session::default() }
+        }
+    }
+
+    /// Tells the phone about a change made by the user. The two clocks read a few milliseconds
+    /// apart each time, so only a real difference counts.
+    fn announce(&mut self, phone: &dyn Phone) {
+        let session = self.session();
+        let old = &self.announced;
+        let same = old.mode == session.mode
+            && (old.end_at - session.end_at).abs() < 1500
+            && (old.started_at - session.started_at).abs() < 1500;
+        if !same {
+            phone.announce(&session);
+            self.announced = session;
+        }
+    }
+}
+
 fn report<T>(result: Result<T>) -> Option<T> {
     result.map_err(|e| eprintln!("DOIT: {e}")).ok()
 }
@@ -51,7 +98,7 @@ fn words(seconds: i64) -> String {
     }
 }
 
-fn show_timer(ui: &App, state: &mut State, keep_awake: &dyn Fn(bool)) {
+fn show_timer(ui: &App, state: &mut State, phone: &dyn Phone) {
     let now = Instant::now();
     let t = &state.timer;
     let store = ui.global::<FocusStore>();
@@ -73,7 +120,7 @@ fn show_timer(ui: &App, state: &mut State, keep_awake: &dyn Fn(bool)) {
 
     if state.awake != t.running() {
         state.awake = t.running();
-        keep_awake(state.awake);
+        phone.keep_awake(state.awake);
     }
 }
 
@@ -93,7 +140,7 @@ fn show_tasks(ui: &App, state: &State) {
     store.set_items(ModelRc::new(VecModel::from(rows)));
 }
 
-pub fn run(path: &Path, keep_awake: impl Fn(bool) + 'static) -> std::result::Result<(), Box<dyn std::error::Error>> {
+pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), Box<dyn std::error::Error>> {
     let conn = database::open(path)?;
     let settings = Settings::load(&conn)?;
     lang::set_arabic(true);
@@ -102,8 +149,8 @@ pub fn run(path: &Path, keep_awake: impl Fn(bool) + 'static) -> std::result::Res
         None => (Timer::new(&settings), None),
     };
     let ui = App::new()?;
-    let state = Rc::new(RefCell::new(State { conn, settings, timer, removed: None, awake: false }));
-    let keep_awake: Rc<dyn Fn(bool)> = Rc::new(keep_awake);
+    let state = Rc::new(RefCell::new(State { conn, settings, timer, removed: None, awake: false, announced: Session::default() }));
+    let phone: Rc<dyn Phone> = Rc::new(phone);
     ui.global::<L>().set_rtl(true);
     ui.global::<Shell>().on_liquid(|level, wave| geometry::liquid(level, wave, [0.0; 3]).into());
     ui.global::<Theme>().set_mix(if state.borrow().settings.dark { 1.0 } else { 0.0 });
@@ -117,12 +164,13 @@ pub fn run(path: &Path, keep_awake: impl Fn(bool) + 'static) -> std::result::Res
     // Every callback borrows the shared state, then redraws what it changed.
     macro_rules! on {
         ($global:ident, $callback:ident, |$ui:ident, $s:ident $(, $arg:ident)*| $body:block) => {{
-            let (weak, state, keep_awake) = (ui.as_weak(), state.clone(), keep_awake.clone());
+            let (weak, state, phone) = (ui.as_weak(), state.clone(), phone.clone());
             ui.global::<$global>().$callback(move |$($arg),*| {
                 let Some($ui) = weak.upgrade() else { return };
                 let mut $s = state.borrow_mut();
                 $body
-                show_timer(&$ui, &mut $s, keep_awake.as_ref());
+                $s.announce(phone.as_ref());
+                show_timer(&$ui, &mut $s, phone.as_ref());
             });
         }};
     }
@@ -208,14 +256,20 @@ pub fn run(path: &Path, keep_awake: impl Fn(bool) + 'static) -> std::result::Res
         });
     }
 
-    show_timer(&ui, &mut state.borrow_mut(), keep_awake.as_ref());
+    // Whatever the phone remembers from last time is replaced by how things are now.
+    {
+        let mut s = state.borrow_mut();
+        s.announced = s.session();
+        phone.announce(&s.announced);
+    }
+    show_timer(&ui, &mut state.borrow_mut(), phone.as_ref());
     show_today(&ui, &state.borrow());
     show_tasks(&ui, &state.borrow());
 
     // Four looks a second keep the seconds honest without costing anything.
     let tick = UiTimer::default();
     let (weak, shared) = (ui.as_weak(), state.clone());
-    let awake = keep_awake.clone();
+    let around = phone.clone();
     tick.start(TimerMode::Repeated, Duration::from_millis(250), move || {
         let Some(ui) = weak.upgrade() else { return };
         let mut s = shared.borrow_mut();
@@ -228,10 +282,12 @@ pub fn run(path: &Path, keep_awake: impl Fn(bool) + 'static) -> std::result::Res
         if let Some(record) = st.timer.poll(&st.settings, now) {
             st.log(Some(record), ago);
             st.store_timer();
+            // the alarm is ringing about now: leave it be rather than cancel it
+            st.announced = Session::default();
             ui.global::<FocusStore>().set_finished(true);
             show_today(&ui, st);
         }
-        show_timer(&ui, st, awake.as_ref());
+        show_timer(&ui, st, around.as_ref());
     });
 
     ui.run()?;

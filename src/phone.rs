@@ -1,0 +1,55 @@
+//! What DOIT asks of Android itself.
+use crate::{Phone, Session};
+use jni::objects::{JClass, JObject, JValue};
+use jni::{JNIEnv, JavaVM};
+use slint::android::AndroidApp;
+use slint::android::android_activity::WindowManagerFlags;
+
+pub struct Android(pub AndroidApp);
+
+impl Android {
+    fn alarm(&self, env: &mut JNIEnv, session: &Session) -> jni::errors::Result<()> {
+        // SAFETY: android-activity keeps the activity object alive while the app runs.
+        let activity = unsafe { JObject::from_raw(self.0.activity_as_ptr().cast()) };
+        // A thread started by Rust only sees Android's own classes, so ask the app's loader.
+        let loader = env.call_method(&activity, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?.l()?;
+        let name = env.new_string("app.doit.Alarm")?;
+        let class = env
+            .call_method(&loader, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;", &[JValue::Object(&name)])?
+            .l()?;
+        let mode = env.new_string(&session.mode)?;
+        env.call_static_method(
+            JClass::from(class),
+            "sync",
+            "(Landroid/app/Activity;JJLjava/lang/String;)V",
+            &[
+                JValue::Object(&activity),
+                JValue::Long(session.end_at),
+                JValue::Long(session.started_at),
+                JValue::Object(&mode),
+            ],
+        )?;
+        Ok(())
+    }
+}
+
+impl Phone for Android {
+    fn keep_awake(&self, on: bool) {
+        let flag = WindowManagerFlags::KEEP_SCREEN_ON;
+        let none = WindowManagerFlags::empty();
+        let (add, remove) = if on { (flag, none) } else { (none, flag) };
+        self.0.set_window_flags(add, remove);
+    }
+
+    fn announce(&self, session: &Session) {
+        // SAFETY: the pointer is the process's Java VM.
+        let Ok(vm) = (unsafe { JavaVM::from_raw(self.0.vm_as_ptr().cast()) }) else { return };
+        let Ok(mut env) = vm.attach_current_thread() else { return };
+        // a failed alarm must not take the timer down with it
+        if let Err(e) = env.with_local_frame(16, |env| self.alarm(env, session)) {
+            eprintln!("DOIT alarm: {e}");
+            let _ = env.exception_describe();
+            let _ = env.exception_clear();
+        }
+    }
+}

@@ -26,4 +26,19 @@ for word in first second; do
   sleep 4
 done
 adb exec-out screencap -p > out/tasks.png
-adb logcat -d | grep -iE 'doit|slint|fatal|panic' | tail -100 > out/log.txt || true
+# A one-minute session, then the app is closed: the notification and the alarm must remain.
+adb shell input tap 780 1690
+sleep 2
+for i in 1 2 3 4 5 6 7 8; do adb shell input tap 324 1440; sleep 1; done
+adb shell input tap 540 1240
+sleep 3
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb shell am kill app.doit
+adb shell cmd statusbar expand-notifications
+sleep 3
+adb exec-out screencap -p > out/running.png
+sleep 70
+adb shell pidof app.doit > out/pid.txt || echo closed > out/pid.txt
+adb exec-out screencap -p > out/done.png
+adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -100 > out/log.txt || true
