@@ -17,9 +17,11 @@ export component App inherits Window {
     property <int> page;
 
     VerticalLayout {
-        padding: 18px;
-        padding-top: 10px;
-        padding-bottom: 14px;
+        // Android draws the status and navigation bars over the window: keep out from under them
+        padding-left: 18px + root.safe-area-insets.left;
+        padding-right: 18px + root.safe-area-insets.right;
+        padding-top: 10px + root.safe-area-insets.top;
+        padding-bottom: 12px + root.safe-area-insets.bottom;
         spacing: 14px;
         HorizontalLayout {
             height: 44px;

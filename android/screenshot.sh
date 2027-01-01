@@ -13,4 +13,13 @@ sleep 3
 adb shell am start -n app.doit/android.app.NativeActivity
 sleep 8
 adb exec-out screencap -p > out/reopen.png
+# Use it a little: open the tasks tab, type a task, add it.
+adb shell input tap 300 1690
+sleep 2
+adb shell input tap 650 305
+sleep 3
+adb shell input text buymilk
+adb shell input keyevent KEYCODE_ENTER
+sleep 3
+adb exec-out screencap -p > out/tasks.png
 adb logcat -d | grep -iE 'doit|slint|fatal|panic' | tail -100 > out/log.txt || true
