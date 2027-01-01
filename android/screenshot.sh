@@ -36,6 +36,15 @@ adb shell input tap 540 291
 sleep 6
 shown title
 adb exec-out screencap -p > out/kb.png
+# Nothing typed yet: does moving between the two fields keep the keyboard?
+adb shell input tap 540 640
+sleep 6
+shown to-body-untyped
+adb exec-out screencap -p > out/untyped.png
+adb shell dumpsys input_method | grep -E 'mShowRequested|mInputShown|mServedView|mImeWindowVis|mShowExplicit' >> out/keyboard.txt
+adb shell input tap 540 291
+sleep 6
+shown to-title-untyped
 adb shell input text title
 sleep 2
 adb shell input tap 540 640
