@@ -3,9 +3,11 @@ import { Theme, L } from "theme.slint";
 import { Button, Segmented, Title } from "widgets.slint";
 import { TimerPage, Shell } from "pages/timer.slint";
 import { TasksPage } from "pages/tasks.slint";
+import { NotesPage } from "pages/notes.slint";
+import { NoteStore } from "store.slint";
 import { Prefs } from "store.slint";
 export { Theme, L }
-export { FocusStore, TaskStore, TaskItem, Prefs } from "store.slint";
+export { FocusStore, TaskStore, TaskItem, NoteStore, NoteRow, PreviewLine, Range, Prefs } from "store.slint";
 export { Shell }
 
 export component App inherits Window {
@@ -15,17 +17,21 @@ export component App inherits Window {
     background: Theme.bg;
     default-font-family: "Cairo";
     property <int> page;
+    // the keyboard covers the bottom of the screen: keep clear of it and put the tabs away
+    property <length> keyboard: root.virtual-keyboard-size.height;
+    // the note editor has its own header
+    property <bool> editing: root.page == 2 && NoteStore.selected != 0;
 
     VerticalLayout {
         // Android draws the status and navigation bars over the window: keep out from under them
         padding-left: 18px + root.safe-area-insets.left;
         padding-right: 18px + root.safe-area-insets.right;
         padding-top: 10px + root.safe-area-insets.top;
-        padding-bottom: 12px + root.safe-area-insets.bottom;
+        padding-bottom: 12px + max(root.safe-area-insets.bottom, root.keyboard);
         spacing: 14px;
-        HorizontalLayout {
+        if !root.editing: HorizontalLayout {
             height: 44px;
-            Title { text: root.page == 0 ? "العداد" : "المهام"; horizontal-stretch: 1; }
+            Title { text: root.page == 0 ? "العداد" : root.page == 1 ? "المهام" : "الملاحظات"; horizontal-stretch: 1; }
             Button {
                 layout-order: L.ord(1);
                 width: 44px; min-height: 44px; has-icon: true;
@@ -36,6 +42,7 @@ export component App inherits Window {
         }
         if root.page == 0: TimerPage { vertical-stretch: 1; }
         if root.page == 1: TasksPage { vertical-stretch: 1; }
-        Segmented { height: 52px; options: ["العداد", "المهام"]; current <=> root.page; }
+        if root.page == 2: NotesPage { vertical-stretch: 1; }
+        if root.keyboard == 0 && !root.editing: Segmented { height: 52px; options: ["العداد", "المهام", "الملاحظات"]; current: root.page; chosen(i) => { root.page = i; } }
     }
 }

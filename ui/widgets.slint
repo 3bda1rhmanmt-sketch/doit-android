@@ -351,11 +351,13 @@ export component Field inherits Well {
         padding-left: 14px;
         padding-right: 14px;
         spacing: 9px;
+        // right-hand side in Arabic
         if root.has-icon: VerticalLayout {
             alignment: center;
             Icon { source: root.icon; colorize: Theme.text2; width: 16px; height: 16px; }
         }
         Rectangle {
+            layout-order: L.ord(1);
             horizontal-stretch: 1;
             clip: true;
             Text {
@@ -367,6 +369,7 @@ export component Field inherits Well {
                 font-size: root.font-size;
                 vertical-alignment: center;
                 overflow: elide;
+                horizontal-alignment: L.rtl ? right : left;
             }
             input := TextInput {
                 width: 100%;

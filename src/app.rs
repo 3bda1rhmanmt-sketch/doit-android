@@ -27,8 +27,8 @@ pub struct Session {
     pub mode: String,
 }
 
-struct State {
-    conn: Connection,
+pub(crate) struct State {
+    pub(crate) conn: Connection,
     settings: Settings,
     timer: Timer,
     /// The task removed last, while "undo" is still offered.
@@ -86,7 +86,7 @@ impl State {
     }
 }
 
-fn report<T>(result: Result<T>) -> Option<T> {
+pub(crate) fn report<T>(result: Result<T>) -> Option<T> {
     result.map_err(|e| eprintln!("DOIT: {e}")).ok()
 }
 
@@ -265,6 +265,8 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
     show_timer(&ui, &mut state.borrow_mut(), phone.as_ref());
     show_today(&ui, &state.borrow());
     show_tasks(&ui, &state.borrow());
+
+    crate::notes_ui::wire(&ui, &state);
 
     // Four looks a second keep the seconds honest without costing anything.
     let tick = UiTimer::default();

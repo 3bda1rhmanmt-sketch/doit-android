@@ -1,3 +1,32 @@
+export struct NoteRow { id: int, title: string, excerpt: string, meta: string, pinned: bool }
+export struct PreviewLine { level: int, text: styled-text }
+export struct Range { start: int, end: int }
+
+export global NoteStore {
+    in property <[NoteRow]> rows;
+    in-out property <string> query;
+    in property <int> selected;
+    in-out property <string> title;
+    in-out property <string> description;
+    in-out property <string> body;
+    in-out property <string> category;
+    in-out property <string> tags;
+    in property <bool> pinned;
+    in property <string> status;
+    in property <[PreviewLine]> preview;
+    in-out property <bool> previewing;
+    in-out property <bool> confirm-delete;
+    callback search();
+    callback create();
+    callback open(int);
+    callback close();
+    callback edited();
+    callback pin();
+    callback remove();
+    callback format(string, int, int) -> Range;
+    callback render();
+}
+
 export struct TaskItem { id: int, title: string, done: bool }
 
 export global FocusStore {

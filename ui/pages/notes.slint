@@ -1,0 +1,188 @@
+import { Theme, L } from "../theme.slint";
+import { Neu, Well, Button, Label, Muted, Field, Scroll, Feedback } from "../widgets.slint";
+import { NoteStore } from "../store.slint";
+
+component NoteList inherits VerticalLayout {
+    spacing: 10px;
+    HorizontalLayout {
+        height: 48px;
+        spacing: 12px;
+        Field {
+            height: 48px; horizontal-stretch: 1; has-icon: true; icon: @image-url("../icons/search.svg");
+            placeholder: "ابحث في الملاحظات";
+            text <=> NoteStore.query;
+            edited => { NoteStore.search(); }
+        }
+        Button {
+            layout-order: L.ord(1);
+            width: 48px; min-height: 48px; primary: true; has-icon: true;
+            icon: @image-url("../icons/plus.svg");
+            label: "ملاحظة جديدة";
+            clicked => { NoteStore.create(); }
+        }
+    }
+    if NoteStore.rows.length == 0: Muted { height: 24px; text: NoteStore.query == "" ? "لسه مفيش ملاحظات" : "مفيش نتايج"; horizontal-alignment: center; }
+    Scroll {
+        vertical-stretch: 1;
+        pad: 6px;
+        gap: 12px;
+        for note in NoteStore.rows: Neu {
+            height: info.preferred-height;
+            radius: 20px;
+            depth: 4px;
+            info := VerticalLayout {
+                padding: 16px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                Label { text: (note.pinned ? "◆  " : "") + note.title; font-weight: 700; font-size: 15px; }
+                if note.excerpt != "": Muted { text: note.excerpt; }
+                Muted { text: note.meta; font-size: 12px; }
+            }
+            TouchArea { clicked => { Feedback.tick(); NoteStore.open(note.id); } }
+        }
+    }
+}
+
+component Editor inherits VerticalLayout {
+    spacing: 10px;
+    property <bool> details;
+    // Moving focus here makes the keyboard hand over the word it is still holding, and lets the
+    // phone's Back button return to the list instead of closing the app.
+    init => { keys.focus(); }
+    function leave() {
+        keys.focus();
+        NoteStore.close();
+    }
+    public function back() { root.leave(); }
+    keys := FocusScope { width: 0px; height: 0px; }
+
+    HorizontalLayout {
+        height: 44px;
+        spacing: 10px;
+        Button { width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/back.svg"); label: "رجوع"; clicked => { root.leave(); } }
+        Muted { layout-order: L.ord(1); horizontal-stretch: 1; text: NoteStore.status; vertical-alignment: center; }
+        Button { layout-order: L.ord(2); width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/edit.svg"); active: root.details; label: "التفاصيل"; clicked => { keys.focus(); root.details = !root.details; } }
+        Button { layout-order: L.ord(3); width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/pin.svg"); active: NoteStore.pinned; label: "تثبيت"; clicked => { NoteStore.pin(); } }
+        Button {
+            layout-order: L.ord(4);
+            width: NoteStore.confirm-delete ? 104px : 44px; min-height: 44px;
+            has-icon: true; icon: @image-url("../icons/trash.svg"); tint: Theme.strong;
+            text: NoteStore.confirm-delete ? "تمسحها؟" : ""; label: "مسح";
+            clicked => { keys.focus(); NoteStore.remove(); }
+        }
+    }
+    Field { height: 46px; font-size: 18px; placeholder: "عنوان الملاحظة"; text <=> NoteStore.title; edited => { NoteStore.edited(); } }
+    if root.details: Field { height: 40px; placeholder: "وصف قصير"; text <=> NoteStore.description; edited => { NoteStore.edited(); } }
+    if root.details: HorizontalLayout {
+        height: 40px;
+        spacing: 10px;
+        Field { height: 40px; horizontal-stretch: 1; placeholder: "التصنيف"; text <=> NoteStore.category; edited => { NoteStore.edited(); } }
+        Field { layout-order: L.ord(1); height: 40px; horizontal-stretch: 1; placeholder: "وسوم"; text <=> NoteStore.tags; edited => { NoteStore.edited(); } }
+    }
+
+    Rectangle {
+    vertical-stretch: 1;
+    writer := Well {
+        visible: !NoteStore.previewing;
+        width: 100%; height: 100%;
+        radius: 20px;
+        depth: 3px;
+        Text { x: 14px; y: 12px; width: parent.width - 28px; visible: input.text == "" && input.preedit-text == ""; text: "ابدأ الكتابة… الماركداون شغال هنا."; color: Theme.text2; font-size: 15px; horizontal-alignment: L.rtl ? right : left; }
+        flick := Flickable {
+            x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px;
+            content-width: self.width;
+            content-height: max(self.height, input.preferred-height + 24px);
+            input := TextInput {
+                width: flick.width;
+                height: flick.content-height;
+                text <=> NoteStore.body;
+                single-line: false;
+                wrap: word-wrap;
+                horizontal-alignment: L.rtl ? right : left;
+                color: Theme.text;
+                font-size: 15px;
+                selection-background-color: Theme.accent;
+                selection-foreground-color: white;
+                edited => { NoteStore.edited(); }
+                // keep the caret in view
+                cursor-position-changed(p) => {
+                    if (p.y + flick.content-y < 0px) { flick.content-y = -p.y; }
+                    if (p.y + flick.content-y > flick.height - 28px) { flick.content-y = flick.height - 28px - p.y; }
+                }
+            }
+        }
+        property <string> pending;
+        // The formatting buttons: first take the word the keyboard is holding, then format,
+        // and only a moment later come back, or the keyboard puts the old word in again.
+        public function apply(action: string) {
+            self.pending = action;
+            later.running = true;
+            keys.focus();
+        }
+        later := Timer {
+            interval: 120ms;
+            running: false;
+            triggered => {
+                self.running = false;
+                let range = NoteStore.format(parent.pending, input.anchor-position-byte-offset, input.cursor-position-byte-offset);
+                input.focus();
+                input.set-selection-offsets(range.start, range.end);
+            }
+        }
+    }
+    if NoteStore.previewing: Well {
+        width: 100%; height: 100%;
+        radius: 20px;
+        Flickable {
+            x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px;
+            content-width: self.width;
+            content-height: max(self.height, column.preferred-height);
+            column := VerticalLayout {
+                width: parent.width;
+                alignment: start;
+                spacing: 5px;
+                for line in NoteStore.preview: StyledText {
+                    text: line.text;
+                    default-color: line.level > 0 ? Theme.accent2 : Theme.text;
+                    link-color: Theme.accent2;
+                    default-font-size: line.level == 1 ? 24px : line.level == 2 ? 19px : line.level == 3 ? 16px : 15px;
+                    horizontal-alignment: L.rtl ? right : left;
+                }
+            }
+        }
+    }
+    }
+    HorizontalLayout {
+        height: 40px;
+        spacing: 4px;
+        for tool in [
+            { key: "bold", face: "B" }, { key: "italic", face: "I" }, { key: "heading", face: "H" },
+            { key: "list", face: "•" }, { key: "check", face: "☐" }, { key: "quote", face: "❝" },
+        ]: Button {
+            width: 38px; min-height: 40px; text: tool.face; label: tool.key;
+            opacity: NoteStore.previewing ? 0.35 : 1;
+            clicked => { if !NoteStore.previewing { writer.apply(tool.key); } }
+        }
+        Button {
+            layout-order: L.ord(20);
+            min-height: 40px; horizontal-stretch: 1; active: NoteStore.previewing;
+            text: NoteStore.previewing ? "كتابة" : "معاينة";
+            clicked => { keys.focus(); NoteStore.previewing = !NoteStore.previewing; NoteStore.render(); }
+        }
+    }
+}
+
+export component NotesPage inherits VerticalLayout {
+    if NoteStore.selected == 0: NoteList { vertical-stretch: 1; }
+    if NoteStore.selected != 0: FocusScope {
+        vertical-stretch: 1;
+        key-pressed(event) => {
+            if (event.text == Key.Back || event.text == Key.Escape) {
+                editor.back();
+                return accept;
+            }
+            reject
+        }
+        editor := Editor { width: 100%; height: 100%; }
+    }
+}
