@@ -1,6 +1,6 @@
 import { Theme, L } from "../theme.slint";
 import { Neu, Well, Button, Label, Muted, Field, Scroll, Feedback } from "../widgets.slint";
-import { NoteStore } from "../store.slint";
+import { NoteStore, Prefs } from "../store.slint";
 
 component NoteList inherits VerticalLayout {
     spacing: 10px;
@@ -93,6 +93,7 @@ component Editor inherits VerticalLayout {
             content-width: self.width;
             content-height: max(self.height, input.preferred-height + 24px);
             input := TextInput {
+                changed has-focus => { if self.has-focus { Prefs.typing(); } }
                 width: flick.width;
                 height: flick.content-height;
                 text <=> NoteStore.body;

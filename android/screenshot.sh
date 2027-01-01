@@ -44,6 +44,15 @@ shown body
 adb shell input text hello
 sleep 3
 adb exec-out screencap -p > out/note.png
+# Back closes the keyboard, a second tap in the same field must bring it back.
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+shown closed
+adb shell input tap 540 640
+sleep 6
+shown again
+adb shell input keyevent KEYCODE_BACK
+sleep 3
 adb shell input keyevent KEYCODE_BACK
 sleep 3
 shown after-back

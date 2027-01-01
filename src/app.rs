@@ -15,6 +15,8 @@ use std::time::Duration;
 /// What the app needs from the device around it.
 pub trait Phone {
     fn keep_awake(&self, on: bool);
+    /// Brings the keyboard up for the text field that has just taken the focus.
+    fn show_keyboard(&self);
     /// The running session changed: arrange its end alarm and notification, or remove them.
     fn announce(&self, session: &Session);
 }
@@ -245,6 +247,8 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
         s.removed = None;
         ui.global::<TaskStore>().set_can_undo(false);
     });
+    let keyboard = phone.clone();
+    ui.global::<Prefs>().on_typing(move || keyboard.show_keyboard());
     {
         let (weak, state) = (ui.as_weak(), state.clone());
         ui.global::<Prefs>().on_toggle_theme(move || {

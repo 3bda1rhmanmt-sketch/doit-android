@@ -11,5 +11,6 @@ struct Desktop;
 
 impl doit::Phone for Desktop {
     fn keep_awake(&self, _: bool) {}
+    fn show_keyboard(&self) {}
     fn announce(&self, _: &doit::Session) {}
 }
