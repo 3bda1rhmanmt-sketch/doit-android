@@ -114,9 +114,9 @@ pub fn preview_lines(body: &str) -> Vec<(u8, String)> {
                 return Some((level.min(3) as u8, trimmed[level..].trim().to_string()));
             }
             if matches!(trimmed, "---" | "***" | "___") {
-                return Some((0, "────────────".into()));
+                return Some((0, "———————".into()));
             }
-            for (prefix, mark) in [("- [ ] ", "☐  "), ("- [x] ", "☑  "), ("- [X] ", "☑  "), ("> ", "▏ ")] {
+            for (prefix, mark) in [("- [ ] ", "[   ]  "), ("- [x] ", "[x]  "), ("- [X] ", "[x]  "), ("> ", "|  ")] {
                 if let Some(rest) = trimmed.strip_prefix(prefix) {
                     return Some((0, format!("{mark}{rest}")));
                 }

@@ -26,25 +26,34 @@ for word in first second; do
   sleep 4
 done
 adb exec-out screencap -p > out/tasks.png
-# A note: create, write, and come back with the phone's Back button (first closes the keyboard).
+# A note: create, write in the title and the body, then the phone's Back button.
+shown() { echo "$1 $(adb shell dumpsys input_method | grep -o 'mInputShown=[a-z]*' | head -1)" >> out/keyboard.txt; }
 adb shell input tap 212 1694
 sleep 2
 adb shell input tap 110 305
 sleep 3
 adb shell input tap 540 291
 sleep 6
+shown title
+adb exec-out screencap -p > out/kb.png
 adb shell input text title
 sleep 2
 adb shell input tap 540 640
-sleep 3
+sleep 6
+shown body
 adb shell input text hello
 sleep 3
 adb exec-out screencap -p > out/note.png
 adb shell input keyevent KEYCODE_BACK
-sleep 2
+sleep 3
+shown after-back
+adb exec-out screencap -p > out/back.png
 adb shell input keyevent KEYCODE_BACK
 sleep 3
 adb exec-out screencap -p > out/notes.png
+# Back may have closed the app by now: open it again for the timer.
+adb shell am start -n app.doit/android.app.NativeActivity
+sleep 8
 
 # A one-minute session, then the app is closed: the notification and the alarm must remain.
 adb shell input tap 868 1694

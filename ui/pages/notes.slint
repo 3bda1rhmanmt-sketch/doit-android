@@ -34,7 +34,7 @@ component NoteList inherits VerticalLayout {
                 padding: 16px;
                 padding-top: 10px;
                 padding-bottom: 10px;
-                Label { text: (note.pinned ? "◆  " : "") + note.title; font-weight: 700; font-size: 15px; }
+                Label { text: (note.pinned ? "•  " : "") + note.title; font-weight: 700; font-size: 15px; }
                 if note.excerpt != "": Muted { text: note.excerpt; }
                 Muted { text: note.meta; font-size: 12px; }
             }
@@ -157,9 +157,11 @@ component Editor inherits VerticalLayout {
         spacing: 4px;
         for tool in [
             { key: "bold", face: "B" }, { key: "italic", face: "I" }, { key: "heading", face: "H" },
-            { key: "list", face: "•" }, { key: "check", face: "☐" }, { key: "quote", face: "❝" },
+            { key: "list", face: "•" }, { key: "check", face: "" }, { key: "quote", face: "”" },
         ]: Button {
             width: 38px; min-height: 40px; text: tool.face; label: tool.key;
+            // the font has no box glyph, so the checklist button is a picture
+            has-icon: tool.key == "check"; icon: @image-url("../icons/check.svg");
             opacity: NoteStore.previewing ? 0.35 : 1;
             clicked => { if !NoteStore.previewing { writer.apply(tool.key); } }
         }
