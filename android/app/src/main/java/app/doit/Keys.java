@@ -14,8 +14,13 @@ public final class Keys {
     public static void show(Activity activity) {
         activity.runOnUiThread(() -> activity.getWindow().getDecorView().postDelayed(() -> {
             View field = activity.getCurrentFocus();
+            InputMethodManager keys = activity.getSystemService(InputMethodManager.class);
             if (field != null) {
-                activity.getSystemService(InputMethodManager.class).showSoftInput(field, 0);
+                boolean taken = keys.showSoftInput(field, 0);
+                android.util.Log.i("DOIT", "keys " + field.getClass().getSimpleName() + " active="
+                        + keys.isActive(field) + " taken=" + taken);
+            } else {
+                android.util.Log.i("DOIT", "keys: nothing focused");
             }
         }, 150));
     }

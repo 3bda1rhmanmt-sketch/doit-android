@@ -79,4 +79,4 @@ adb exec-out screencap -p > out/running.png
 sleep 70
 adb shell pidof app.doit > out/pid.txt || echo closed > out/pid.txt
 adb exec-out screencap -p > out/done.png
-adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -100 > out/log.txt || true
+adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime|InputMethod' | tail -400 > out/log.txt || true
