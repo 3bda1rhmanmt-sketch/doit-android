@@ -120,17 +120,19 @@ sleep 4
 adb shell input tap 240 876
 sleep 6
 adb exec-out screencap -p > out/pick.png
-# tap the pushed song in the system's file picker, wherever it is listed
-adb shell uiautomator dump /sdcard/ui.xml
-at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'mysong' | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
-set -- $at
-[ $# -eq 4 ] && adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
-sleep 4
-adb shell uiautomator dump /sdcard/ui.xml
+# taps the middle of the first thing on screen matching a pattern
+press() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+  set -- $(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E "$1" | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
+  [ $# -eq 4 ] && adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+  sleep 4
+}
+# nothing is "recent" on a fresh emulator: go to the downloads
+press 'content-desc="Show roots"' || true
+press 'text="Downloads"' || true
+press 'text="mysong' || true
 # a picker for several files waits for its own confirm button
-ok=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E 'text="(Open|Select|OPEN|SELECT)"' | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
-set -- $ok
-[ $# -eq 4 ] && adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+press 'text="(Open|Select|OPEN|SELECT)"' || true
 sleep 5
 adb exec-out screencap -p > out/added.png
 adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -150 > out/log.txt || true
