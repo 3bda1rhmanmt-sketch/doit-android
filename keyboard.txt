@@ -1,0 +1,7 @@
+title mInputShown=true
+to-body-untyped mInputShown=true
+to-title-untyped mInputShown=true
+body mInputShown=true
+closed mInputShown=false
+again mInputShown=true
+after-back mInputShown=false

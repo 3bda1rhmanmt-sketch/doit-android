@@ -1,0 +1,150 @@
+01-02 11:19:12.944   711   711 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|app.doit|1|null|10130
+01-02 11:19:12.945   711   711 D InterruptionStateProvider: No heads up: unimportant notification: 0|app.doit|1|null|10130
+01-02 11:19:16.218  2932  2932 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:19:16.220  2932  2932 I AndroidRuntime: Using default boot image
+01-02 11:19:16.220  2932  2932 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:19:16.264  2932  2932 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:19:16.286  2932  2932 D AndroidRuntime: Shutting down VM
+01-02 11:19:18.820   501   979 I ActivityManager: Killing 2275:app.doit/u0a130 (adj 700): kill background
+01-02 11:19:18.827   501  1266 I WindowManager: WIN DEATH: Window{fc13a67 u0 app.doit/android.app.NativeActivity}
+01-02 11:19:18.827   501  1266 W InputDispatcher: Attempted to unregister already unregistered input channel 'fc13a67 app.doit/android.app.NativeActivity (server)'
+01-02 11:20:12.724   501   543 I ActivityManager: Start proc 2966:app.doit/u0a130 for broadcast {app.doit/app.doit.Alarm}
+01-02 11:20:12.728  2966  2966 W app.doit: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 11:20:13.000   501   501 D NotificationService: 0|app.doit|2|null|10130: granting content://settings/system/notification_sound
+01-02 11:20:13.000   501   501 D NotificationService: 0|app.doit|2|null|10130: granting content://settings/system/notification_sound
+01-02 11:20:13.003   711   711 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|app.doit|2|null|10130
+01-02 11:20:13.003   711   711 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|app.doit|2|null|10130
+01-02 11:20:32.381   501  2956 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.doit/android.app.NativeActivity} from uid 2000
+01-02 11:20:32.575   501   541 D ArtManagerInternalImpl: /data/misc/iorapd/app.doit/29/android.app.NativeActivity/compiled_traces/compiled_trace.pb doesn't exist
+01-02 11:20:37.508  3018  3018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:20:37.509  3018  3018 I AndroidRuntime: Using default boot image
+01-02 11:20:37.509  3018  3018 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:20:37.544  3018  3018 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:20:37.721  3018  3018 D AndroidRuntime: Shutting down VM
+01-02 11:20:42.363  3035  3035 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:20:42.364  3035  3035 I AndroidRuntime: Using default boot image
+01-02 11:20:42.364  3035  3035 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:20:42.405  3035  3035 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:20:42.460   501   592 I MediaFocusControl: requestAudioFocus() from uid/pid 10130/2966 clientId=android.media.AudioManager@f83505aapp.doit.Music$$ExternalSyntheticLambda1@d00d28b callingPack=app.doit req=1 flags=0x0 sdk=34
+01-02 11:20:42.461   501   592 D MediaSessionService: Media button session is changed to app.doit/DOIT (userId=0)
+01-02 11:20:42.462   693   693 D AvrcpMediaPlayerList: onActiveSessionsChanged: controller: app.doit
+01-02 11:20:42.464   693   693 I AvrcpMediaPlayerList: Adding wrapped media player: app.doit at key: 1
+01-02 11:20:42.464   693   693 I AvrcpMediaPlayerList: onMediaKeyEventSessionChanged: token=app.doit
+01-02 11:20:42.467   693   693 D AvrcpMediaPlayerList: setActivePlayer(): setting player to app.doit
+01-02 11:20:42.481  3035  3035 D AndroidRuntime: Shutting down VM
+01-02 11:20:42.667   501   501 D NotificationService: 0|app.doit|3|null|10130: granting content://settings/system/notification_sound
+01-02 11:20:42.667   501   501 D NotificationService: 0|app.doit|3|null|10130: granting content://settings/system/notification_sound
+01-02 11:20:42.670   711   711 D InterruptionStateProvider: No alerting: filtered notification: 0|app.doit|3|null|10130
+01-02 11:20:42.671   711   711 D InterruptionStateProvider: No alerting: filtered notification: 0|app.doit|3|null|10130
+01-02 11:20:42.673   711   711 D MediaResumeListener: Checking for service component for app.doit
+01-02 11:20:46.950  3062  3062 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:20:46.951  3062  3062 I AndroidRuntime: Using default boot image
+01-02 11:20:46.951  3062  3062 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:20:46.989  3062  3062 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:20:46.993  3062  3062 D AndroidRuntime: Shutting down VM
+01-02 11:20:53.652   501   592 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.doit/android.app.NativeActivity} from uid 2000
+01-02 11:20:53.748   501   541 D ArtManagerInternalImpl: /data/misc/iorapd/app.doit/29/android.app.NativeActivity/compiled_traces/compiled_trace.pb doesn't exist
+01-02 11:20:57.701  3111  3111 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:20:57.702  3111  3111 I AndroidRuntime: Using default boot image
+01-02 11:20:57.702  3111  3111 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:20:57.739  3111  3111 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:20:57.824   501  1266 I ActivityTaskManager: START u0 {cmp=app.doit/.Pick} from uid 10130
+01-02 11:20:57.832  3111  3111 D AndroidRuntime: Shutting down VM
+01-02 11:20:57.985  3130  3130 D Documents: shouldRestrictStorageAccessFramework = true, packageName = app.doit
+01-02 11:21:04.554  3168  3168 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:04.574  3168  3168 I AndroidRuntime: Using default boot image
+01-02 11:21:04.574  3168  3168 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:04.615  3168  3168 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:21:05.636  3168  3168 D AndroidRuntime: Shutting down VM
+01-02 11:21:06.090  3186  3186 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:06.091  3186  3186 I AndroidRuntime: Using default boot image
+01-02 11:21:06.091  3186  3186 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:06.135  3186  3186 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:21:06.138  3186  3186 D AndroidRuntime: Shutting down VM
+01-02 11:21:10.635  3202  3202 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:10.636  3202  3202 I AndroidRuntime: Using default boot image
+01-02 11:21:10.636  3202  3202 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:10.686  3202  3202 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:21:11.707  3202  3202 D AndroidRuntime: Shutting down VM
+01-02 11:21:12.168  3220  3220 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:12.169  3220  3220 I AndroidRuntime: Using default boot image
+01-02 11:21:12.169  3220  3220 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:12.213  3220  3220 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:21:12.216  3220  3220 D AndroidRuntime: Shutting down VM
+01-02 11:21:20.701  3233  3233 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:20.702  3233  3233 I AndroidRuntime: Using default boot image
+01-02 11:21:20.702  3233  3233 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:20.737  3233  3233 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:21:21.760  3233  3233 D AndroidRuntime: Shutting down VM
+01-02 11:21:22.221  3250  3250 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:22.222  3250  3250 I AndroidRuntime: Using default boot image
+01-02 11:21:22.222  3250  3250 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:22.257  3250  3250 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:21:22.260  3250  3250 D AndroidRuntime: Shutting down VM
+01-02 11:21:26.718  3266  3266 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:26.728  3266  3266 I AndroidRuntime: Using default boot image
+01-02 11:21:26.728  3266  3266 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:26.763  3266  3266 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:21:27.974  3266  3266 D AndroidRuntime: Shutting down VM
+01-02 11:21:33.418  3279  3279 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:33.419  3279  3279 I AndroidRuntime: Using default boot image
+01-02 11:21:33.419  3279  3279 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:33.453  3279  3279 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:21:34.471  3279  3279 D AndroidRuntime: Shutting down VM
+01-02 11:21:36.641   501  2956 I MediaFocusControl: requestAudioFocus() from uid/pid 10130/2966 clientId=android.media.AudioManager@f83505aapp.doit.Music$$ExternalSyntheticLambda1@d00d28b callingPack=app.doit req=1 flags=0x0 sdk=34
+01-02 11:21:36.642   693   693 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for app.doit
+01-02 11:21:36.642   693   693 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): app.doit : PlaybackState {state=3, position=-1, buffered position=0, speed=1.0, updated=323942, actions=567, custom actions=[], active item id=-1, error=null}
+01-02 11:21:36.642   693   693 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): app.doit tried to update with no new data
+01-02 11:21:36.848   711   711 D InterruptionStateProvider: No alerting: filtered notification: 0|app.doit|3|null|10130
+01-02 11:21:36.849   711   711 D InterruptionStateProvider: No alerting: filtered notification: 0|app.doit|3|null|10130
+01-02 11:21:44.099   501  2956 I ActivityManager: Force stopping app.doit appid=10130 user=0: from pid 3319
+01-02 11:21:44.099   501  2956 I ActivityManager: Killing 2966:app.doit/u0a130 (adj 200): stop app.doit due to from pid 3319
+01-02 11:21:44.102   501  2956 W ActivityTaskManager: Force removing ActivityRecord{f52c4f5 u0 app.doit/.Pick t11 f}}: app died, no saved state
+01-02 11:21:44.106   501  2956 W ActivityTaskManager: Force removing ActivityRecord{ca8c5e4 u0 app.doit/android.app.NativeActivity t11 f}}: app died, no saved state
+01-02 11:21:44.121   693   693 W AvrcpMediaPlayerWrapper: The session was destroyed app.doit
+01-02 11:21:44.121   693   693 D AvrcpMediaPlayerList: sessionUpdatedCallback(): packageName: app.doit
+01-02 11:21:44.123   693   693 D AvrcpMediaPlayerList: Removing media player app.doit
+01-02 11:21:44.123   693   693 D AvrcpMediaPlayerList: app.doit doesn't have a browse service. Recycle player ID.
+01-02 11:21:44.168   501  3323 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.doit/android.app.NativeActivity} from uid 2000
+01-02 11:21:44.184   501   543 I ActivityManager: Start proc 3336:app.doit/u0a130 for pre-top-activity {app.doit/android.app.NativeActivity}
+01-02 11:21:44.205  3336  3336 W app.doit: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 11:21:44.353   501   541 D ArtManagerInternalImpl: /data/misc/iorapd/app.doit/29/android.app.NativeActivity/compiled_traces/compiled_trace.pb doesn't exist
+01-02 11:21:44.353   501   541 I ActivityTaskManager: Displayed app.doit/android.app.NativeActivity: +172ms
+01-02 11:21:52.223  3367  3367 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:52.224  3367  3367 I AndroidRuntime: Using default boot image
+01-02 11:21:52.224  3367  3367 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:52.265  3367  3367 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:21:52.460  3367  3367 D AndroidRuntime: Shutting down VM
+01-02 11:21:57.094  3384  3384 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:21:57.096  3384  3384 I AndroidRuntime: Using default boot image
+01-02 11:21:57.096  3384  3384 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:21:57.131  3384  3384 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:21:57.222  3384  3384 D AndroidRuntime: Shutting down VM
+01-02 11:22:03.741  3399  3399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:22:03.742  3399  3399 I AndroidRuntime: Using default boot image
+01-02 11:22:03.742  3399  3399 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:22:03.783  3399  3399 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:22:04.154  3399  3399 D AndroidRuntime: Shutting down VM
+01-02 11:22:07.753  3416  3416 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:22:07.754  3416  3416 I AndroidRuntime: Using default boot image
+01-02 11:22:07.754  3416  3416 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:22:07.793  3416  3416 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:22:07.796  3416  3416 D AndroidRuntime: Shutting down VM
+01-02 11:22:11.279  3429  3429 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:22:11.280  3429  3429 I AndroidRuntime: Using default boot image
+01-02 11:22:11.280  3429  3429 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:22:11.325  3429  3429 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:22:11.638  3429  3429 D AndroidRuntime: Shutting down VM
+01-02 11:22:15.092  3442  3442 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:22:15.094  3442  3442 I AndroidRuntime: Using default boot image
+01-02 11:22:15.094  3442  3442 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:22:15.138  3442  3442 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 11:22:15.214  3442  3442 D AndroidRuntime: Shutting down VM
+01-02 11:22:19.804   501   979 I ActivityManager: Force stopping app.doit appid=10130 user=0: from pid 3461
+01-02 11:22:19.804   501   979 I ActivityManager: Killing 3336:app.doit/u0a130 (adj 0): stop app.doit due to from pid 3461
+01-02 11:22:19.806   501   979 W ActivityTaskManager: Force removing ActivityRecord{b9f7c2e u0 app.doit/android.app.NativeActivity t11 f}}: app died, no saved state
+01-02 11:22:19.849   501  2956 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.doit/android.app.NativeActivity} from uid 2000
+01-02 11:22:19.909   501   543 I ActivityManager: Start proc 3477:app.doit/u0a130 for pre-top-activity {app.doit/android.app.NativeActivity}
+01-02 11:22:19.910  3477  3477 W app.doit: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 11:22:20.034   501   541 D ArtManagerInternalImpl: /data/misc/iorapd/app.doit/29/android.app.NativeActivity/compiled_traces/compiled_trace.pb doesn't exist
+01-02 11:22:20.035   501   541 I ActivityTaskManager: Displayed app.doit/android.app.NativeActivity: +184ms

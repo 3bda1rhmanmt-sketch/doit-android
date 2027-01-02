@@ -1,0 +1,15 @@
+Other state:
+  AudioPlaybackConfiguration piid:15 type:android.media.SoundPool u/pid:1000/501 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  AudioPlaybackConfiguration piid:23 type:android.media.SoundPool u/pid:10121/711 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  AudioPlaybackConfiguration piid:31 type:android.media.MediaPlayer u/pid:10130/2966 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null
+01-02 11:20:42:460 player piid:31 state:started
+01-02 11:16:30:139 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/501
+01-02 11:16:30:356 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/501
+01-02 11:16:31:401 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/501
+  * ServiceRecord{2d0c926 u0 app.doit/.MusicService}
+    isForeground=true foregroundId=3 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 category=transport actions=3 vis=PUBLIC)
+    mResumedActivity: ActivityRecord{3fd44cf u0 com.android.documentsui/.picker.PickActivity t11}
+run-as: package not debuggable: app.doit
+    mResumedActivity: ActivityRecord{3fd44cf u0 com.android.documentsui/.picker.PickActivity t11}
+<node index="1" text="" resource-id="com.android.documentsui:id/preview_icon" class="android.widget.FrameLayout" package="com.android.documentsui" content-desc="Preview the file mysong.mp3" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[404,651][530,777]"
+<node index="0" text="mysong.mp3" resource-id="android:id/title" class="android.widget.TextView" package="com.android.documentsui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[195,1139][410,1190]" /
