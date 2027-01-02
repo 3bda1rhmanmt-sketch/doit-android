@@ -72,5 +72,5 @@ jobs:
         run: |
           git config user.name ci && git config user.email ci@localhost
           git checkout --orphan shots && git rm -rfq --cached . 
-          cp out/screen.png out/reopen.png out/tasks.png out/running.png out/done.png out/untyped.png out/stats.png out/stats2.png out/pid.txt out/music.png out/playing.png out/pick.png out/audio.txt out/note.png out/notes.png out/kb.png out/back.png out/keyboard.txt out/log.txt . && git add music.png playing.png pick.png audio.txt stats.png stats2.png untyped.png screen.png reopen.png tasks.png running.png done.png pid.txt note.png notes.png kb.png back.png keyboard.txt log.txt
+          cp out/screen.png out/reopen.png out/tasks.png out/running.png out/done.png out/untyped.png out/stats.png out/stats2.png out/pid.txt out/music.png out/playing.png out/pick.png out/added.png out/audio.txt out/note.png out/notes.png out/kb.png out/back.png out/keyboard.txt out/log.txt . && git add music.png playing.png pick.png added.png audio.txt stats.png stats2.png untyped.png screen.png reopen.png tasks.png running.png done.png pid.txt note.png notes.png kb.png back.png keyboard.txt log.txt
           git commit -qm "build ${{ github.run_number }}" && git push -f origin shots
