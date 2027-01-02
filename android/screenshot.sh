@@ -133,7 +133,7 @@ press 'text="Downloads"' || true
 sleep 4
 press 'text="mysong' || true
 adb shell dumpsys activity activities | grep mResumedActivity >> out/audio.txt || true
-adb shell input tap 250 900; sleep 5
+adb shell input swipe 250 900 250 900 1200; sleep 5
 # a picker for several files waits for its own confirm button
 press 'text="(Open|Select|OPEN|SELECT)"' || true
 sleep 5
