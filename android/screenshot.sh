@@ -155,6 +155,9 @@ sleep 3
 adb exec-out screencap -p > out/settings_kb.png
 adb shell input keyevent KEYCODE_BACK
 sleep 3
+# the keyboard scrolled the page: back to the top first
+adb shell input swipe 540 600 540 1600 300
+sleep 3
 adb shell input tap 215 444
 sleep 4
 adb exec-out screencap -p > out/settings_en.png
