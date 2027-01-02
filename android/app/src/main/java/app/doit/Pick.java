@@ -34,7 +34,7 @@ public final class Pick extends Activity {
         try {
             startActivityForResult(ask, 1);
         } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(this, "مفيش تطبيق لاختيار الملفات", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.t(this, "No app to pick files with", "مفيش تطبيق لاختيار الملفات"), Toast.LENGTH_LONG).show();
             finish();
         }
     }
@@ -63,7 +63,7 @@ public final class Pick extends Activity {
             int lost = failed;
             runOnUiThread(() -> {
                 if (lost > 0) {
-                    Toast.makeText(this, "مقدرتش أضيف " + lost + " من الملفات", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, Lang.t(this, "Could not add " + lost + " file(s)", "مقدرتش أضيف " + lost + " من الملفات"), Toast.LENGTH_LONG).show();
                 }
                 finish();
             });

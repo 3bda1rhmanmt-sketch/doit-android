@@ -26,7 +26,7 @@ public class Alarm extends BroadcastReceiver {
         Context context = activity.getApplicationContext();
         NotificationManager notes = context.getSystemService(NotificationManager.class);
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
-        channels(notes);
+        channels(context, notes);
         PendingIntent ring = PendingIntent.getBroadcast(context, 0, new Intent(context, Alarm.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         alarms.cancel(ring);
@@ -52,7 +52,7 @@ public class Alarm extends BroadcastReceiver {
         Notification.Builder note = new Notification.Builder(context, "running")
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(mode)
-                .setContentText("العداد شغال")
+                .setContentText(Lang.t(context, "Timer running", "العداد شغال"))
                 .setContentIntent(open(context))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -70,12 +70,12 @@ public class Alarm extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         NotificationManager notes = context.getSystemService(NotificationManager.class);
-        channels(notes);
+        channels(context, notes);
         notes.cancel(RUNNING);
         notes.notify(DONE, new Notification.Builder(context, "done")
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("خلصت الجلسة")
-                .setContentText("برافو! خد راحة صغيرة.")
+                .setContentTitle(Lang.t(context, "Session done", "خلصت الجلسة"))
+                .setContentText(Lang.t(context, "Well done! Take a short break.", "برافو! خد راحة صغيرة."))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(open(context))
                 .setAutoCancel(true)
@@ -87,11 +87,11 @@ public class Alarm extends BroadcastReceiver {
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static void channels(NotificationManager notes) {
+    private static void channels(Context context, NotificationManager notes) {
         notes.createNotificationChannel(
-                new NotificationChannel("running", "العداد الشغال", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel("running", Lang.t(context, "Running timer", "العداد الشغال"), NotificationManager.IMPORTANCE_LOW));
         NotificationChannel done =
-                new NotificationChannel("done", "نهاية الجلسة", NotificationManager.IMPORTANCE_HIGH);
+                new NotificationChannel("done", Lang.t(context, "Session end", "نهاية الجلسة"), NotificationManager.IMPORTANCE_HIGH);
         done.enableVibration(true);
         done.setVibrationPattern(new long[] {0, 400, 200, 400});
         notes.createNotificationChannel(done);

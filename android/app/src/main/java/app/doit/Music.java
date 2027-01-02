@@ -96,6 +96,20 @@ public final class Music {
                     songs = songs();
                 }
                 break;
+            case "clear":
+                if (!current.startsWith("asset:")) {
+                    stop();
+                    current = "";
+                    save();
+                }
+                File[] added = folder(app).listFiles();
+                if (added != null) {
+                    for (File file : added) {
+                        file.delete();
+                    }
+                }
+                songs = songs();
+                break;
             default:
                 break;
         }

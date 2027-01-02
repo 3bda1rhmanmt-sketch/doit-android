@@ -42,7 +42,7 @@ component Dial inherits Rectangle {
             spacing: 4px;
             Muted { text: FocusStore.phase-label; horizontal-alignment: center; font-size: 14px; font-weight: 700; color: Theme.text; }
             Clock { minutes: FocusStore.minutes; seconds: FocusStore.seconds; size: root.width * 0.15; }
-            Muted { height: 20px; text: FocusStore.finished ? "خلصت الجلسة" : FocusStore.paused ? "متوقفة" : ""; horizontal-alignment: center; color: Theme.text; font-size: 13px; }
+            Muted { height: 20px; text: FocusStore.finished ? L.t("Session done", "خلصت الجلسة") : FocusStore.paused ? L.t("Paused", "متوقفة") : ""; horizontal-alignment: center; color: Theme.text; font-size: 13px; }
         }
     }
 }
@@ -67,7 +67,7 @@ export component TimerPage inherits VerticalLayout {
             width: 56px; min-height: 56px; has-icon: true;
             // an open session is finished and saved, not thrown away
             icon: FocusStore.open && (FocusStore.running || FocusStore.paused) ? @image-url("../icons/check.svg") : @image-url("../icons/reset.svg");
-            label: "إعادة";
+            label: L.t("Reset", "إعادة");
             clicked => { FocusStore.reset(); }
         } }
         Rectangle { layout-order: L.ord(1);
@@ -77,7 +77,7 @@ export component TimerPage inherits VerticalLayout {
                 x: 8px; y: 8px; width: 66px; height: 66px; min-height: 66px;
                 primary: true; has-icon: true; icon-size: 26px;
                 icon: FocusStore.running ? @image-url("../icons/pause.svg") : @image-url("../icons/play.svg");
-                label: FocusStore.running ? "إيقاف مؤقت" : "ابدأ";
+                label: FocusStore.running ? L.t("Pause", "إيقاف مؤقت") : L.t("Start", "ابدأ");
                 clicked => { FocusStore.toggle(); }
             }
         }
@@ -85,7 +85,7 @@ export component TimerPage inherits VerticalLayout {
         VerticalLayout { layout-order: L.ord(2); width: 56px; alignment: center;
             Rectangle {
                 height: 56px;
-                if FocusStore.can-extend: Button { width: 56px; height: 56px; text: "+5"; label: "زوّد ٥ دقايق"; clicked => { FocusStore.extend(); } }
+                if FocusStore.can-extend: Button { width: 56px; height: 56px; text: "+5"; label: L.t("Add 5 minutes", "زوّد ٥ دقايق"); clicked => { FocusStore.extend(); } }
             }
         }
     }
@@ -95,11 +95,11 @@ export component TimerPage inherits VerticalLayout {
         height: 42px;
         if !FocusStore.open && !FocusStore.running: Stepper {
             height: 42px;
-            value: Time.short(FocusStore.length) + (FocusStore.length < 60 ? " دقيقة" : "");
-            label: "المدة";
+            value: Time.short(FocusStore.length) + (FocusStore.length < 60 ? L.t(" min", " دقيقة") : "");
+            label: L.t("length", "المدة");
             value-width: 110px;
             step(d) => { FocusStore.adjust(d); }
         }
     }
-    Muted { height: 22px; text: "تركيز النهارده: " + FocusStore.today; horizontal-alignment: center; font-size: 13px; }
+    Muted { height: 22px; text: L.t("Focused today: ", "تركيز النهارده: ") + FocusStore.today; horizontal-alignment: center; font-size: 13px; }
 }

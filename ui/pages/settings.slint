@@ -1,0 +1,118 @@
+import { Theme, L } from "../theme.slint";
+import { Neu, Button, Label, Muted, Heading, Field, Switch, Stepper, Segmented, Scroll, Time } from "../widgets.slint";
+import { Prefs } from "../store.slint";
+
+// A titled group, exactly as tall as what it holds.
+component Card inherits Rectangle {
+    in property <string> title;
+    height: content.preferred-height;
+    Neu { width: 100%; height: 100%; radius: 20px; depth: 4px; }
+    content := VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        alignment: start;
+        Heading { text: root.title; height: 22px; color: Theme.accent2; }
+        @children
+    }
+}
+
+// What a setting is on the reading side, its control on the far side.
+component Row inherits HorizontalLayout {
+    in property <string> caption;
+    height: 44px;
+    spacing: 10px;
+    Label { text: root.caption; font-weight: 700; horizontal-stretch: 1; }
+    VerticalLayout { layout-order: L.ord(1); alignment: center; @children }
+}
+
+// A delete button that asks once more before it acts.
+component Sure inherits Button {
+    in property <string> ask;
+    property <int> step;
+    callback confirmed;
+    width: 128px;
+    min-height: 40px;
+    tint: Theme.strong;
+    text: self.step == 0 ? self.ask : self.step == 1 ? L.t("Press again", "اضغط تاني") : L.t("Done", "اتمسح");
+    clicked => {
+        if (self.step == 1) { self.confirmed(); self.step = 2; }
+        else if (self.step == 0) { self.step = 1; }
+    }
+    Timer { interval: 3s; running: root.step != 0; triggered => { root.step = 0; } }
+}
+
+export component SettingsPage inherits FocusScope {
+    callback leave();
+    callback clear-music();
+    // Takes the word the keyboard is still holding, and saves the names.
+    function commit() {
+        keys.focus();
+        Prefs.rename(0, short.text);
+        Prefs.rename(1, long.text);
+        Prefs.rename(2, custom.text);
+        Prefs.rename(3, open.text);
+    }
+    public function back() { root.commit(); root.leave(); }
+    key-pressed(event) => {
+        if (event.text == Key.Back || event.text == Key.Escape) { root.back(); return accept; }
+        reject
+    }
+    keys := FocusScope { width: 0px; height: 0px; init => { self.focus(); } }
+
+    Scroll {
+        width: 100%;
+        height: 100%;
+        gap: 14px;
+        pad: 6px;
+        Card {
+            title: L.t("General", "عام");
+            Row {
+                caption: L.t("Language", "اللغة");
+                Segmented { width: 168px; options: ["العربية", "English"]; current: Prefs.language; chosen(i) => { root.commit(); Prefs.set-language(i); } }
+            }
+            Row {
+                caption: L.t("Dark mode", "الوضع الغامق");
+                Switch { on: Prefs.dark; label: L.t("Dark mode", "الوضع الغامق"); toggled => { Prefs.toggle-theme(); } }
+            }
+        }
+        Card {
+            title: L.t("Mode names", "أسماء الأوضاع");
+            HorizontalLayout {
+                height: 42px;
+                spacing: 12px;
+                short := Field { horizontal-stretch: 1; placeholder: L.t("Short", "قصير"); text: Prefs.name-short; edited(t) => { Prefs.rename(0, t); } }
+                long := Field { layout-order: L.ord(1); horizontal-stretch: 1; placeholder: L.t("Long", "طويل"); text: Prefs.name-long; edited(t) => { Prefs.rename(1, t); } }
+            }
+            HorizontalLayout {
+                height: 42px;
+                spacing: 12px;
+                custom := Field { horizontal-stretch: 1; placeholder: L.t("Custom", "مخصص"); text: Prefs.name-custom; edited(t) => { Prefs.rename(2, t); } }
+                open := Field { layout-order: L.ord(1); horizontal-stretch: 1; placeholder: L.t("Count up", "تصاعدي"); text: Prefs.name-open; edited(t) => { Prefs.rename(3, t); } }
+            }
+        }
+        Card {
+            title: L.t("Daily focus goal", "هدف التركيز اليومي");
+            HorizontalLayout {
+                alignment: center;
+                Stepper {
+                    height: 42px;
+                    value-width: 130px;
+                    value: Prefs.goal-min < 60 ? Prefs.goal-min + L.t(" min", " دقيقة") : Time.short(Prefs.goal-min);
+                    label: L.t("daily goal", "الهدف اليومي");
+                    step(d) => { Prefs.goal-step(d); }
+                }
+            }
+        }
+        Card {
+            title: L.t("Delete", "المسح");
+            Row {
+                caption: L.t("Session log", "سجل الجلسات");
+                Sure { ask: L.t("Clear log", "امسح السجل"); label: self.ask; confirmed => { Prefs.clear-log(); } }
+            }
+            Row {
+                caption: L.t("Added music", "الأغاني المضافة");
+                Sure { ask: L.t("Delete songs", "امسح الأغاني"); label: self.ask; confirmed => { root.clear-music(); } }
+            }
+        }
+    }
+}

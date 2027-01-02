@@ -3,7 +3,7 @@ use crate::clock::Instant;
 use crate::settings::Settings;
 use crate::tasks::{self, Task};
 use crate::timer::{self, Phase, Record, Timer};
-use crate::{App, FocusStore, L, Prefs, Result, Shell, TaskItem, TaskStore, Theme, database, geometry, lang};
+use crate::{App, FocusStore, L, NoteStore, Prefs, Result, Shell, TaskItem, TaskStore, Theme, database, geometry, lang};
 use chrono::Local;
 use rusqlite::Connection;
 use slint::{ComponentHandle, ModelRc, SharedString, Timer as UiTimer, TimerMode, VecModel};
@@ -14,6 +14,8 @@ use std::time::Duration;
 
 /// What the app needs from the device around it.
 pub trait Phone {
+    /// The language for whatever the phone writes by itself (notifications).
+    fn set_language(&self, arabic: bool);
     fn keep_awake(&self, on: bool);
     /// The running session changed: arrange its end alarm and notification, or remove them.
     fn announce(&self, session: &Session);
@@ -103,8 +105,8 @@ pub(crate) fn report<T>(result: Result<T>) -> Option<T> {
 fn words(seconds: i64) -> String {
     let minutes = seconds / 60;
     match (minutes / 60, minutes % 60) {
-        (0, m) => format!("{m} د"),
-        (h, m) => format!("{h} س {m} د"),
+        (0, m) => format!("{m} {}", lang::tr("min", "د")),
+        (h, m) => format!("{h} {} {m} {}", lang::tr("h", "س"), lang::tr("min", "د")),
     }
 }
 
@@ -139,6 +141,19 @@ fn show_today(ui: &App, state: &State) {
     ui.global::<FocusStore>().set_today(words(seconds).into());
 }
 
+/// Puts the saved preferences on screen.
+fn show_prefs(ui: &App, state: &State) {
+    let s = &state.settings;
+    let prefs = ui.global::<Prefs>();
+    prefs.set_language(if s.arabic { 0 } else { 1 });
+    prefs.set_dark(s.dark);
+    prefs.set_goal_min(s.goal_min as i32);
+    prefs.set_name_short(s.mode_names[0].as_str().into());
+    prefs.set_name_long(s.mode_names[1].as_str().into());
+    prefs.set_name_custom(s.mode_names[2].as_str().into());
+    prefs.set_name_open(s.mode_names[3].as_str().into());
+}
+
 fn show_tasks(ui: &App, state: &State) {
     let list = report(tasks::all(&state.conn)).unwrap_or_default();
     let rows: Vec<TaskItem> = list
@@ -153,7 +168,7 @@ fn show_tasks(ui: &App, state: &State) {
 pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), Box<dyn std::error::Error>> {
     let conn = database::open(path)?;
     let settings = Settings::load(&conn)?;
-    lang::set_arabic(true);
+    lang::set_arabic(settings.arabic);
     let (timer, finished) = match timer::load_state(&conn) {
         Some(stored) => Timer::restore(&stored, &settings, Instant::now(), wall_ms()),
         None => (Timer::new(&settings), None),
@@ -161,7 +176,8 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
     let ui = App::new()?;
     let state = Rc::new(RefCell::new(State { conn, settings, timer, removed: None, awake: false, announced: Session::default() }));
     let phone: Rc<dyn Phone> = Rc::new(phone);
-    ui.global::<L>().set_rtl(true);
+    ui.global::<L>().set_rtl(lang::arabic());
+    phone.set_language(lang::arabic());
     ui.global::<Shell>().on_liquid(|level, wave| geometry::liquid(level, wave, [0.0; 3]).into());
     ui.global::<Theme>().set_mix(if state.borrow().settings.dark { 1.0 } else { 0.0 });
     if let Some((record, ago)) = finished {
@@ -255,16 +271,50 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
         s.removed = None;
         ui.global::<TaskStore>().set_can_undo(false);
     });
-    {
-        let (weak, state) = (ui.as_weak(), state.clone());
-        ui.global::<Prefs>().on_toggle_theme(move || {
-            let Some(ui) = weak.upgrade() else { return };
-            let mut s = state.borrow_mut();
-            s.settings.dark = !s.settings.dark;
-            report(s.settings.save(&s.conn));
-            ui.global::<Theme>().set_mix(if s.settings.dark { 1.0 } else { 0.0 });
+    on!(Prefs, on_toggle_theme, |ui, s| {
+        s.settings.dark = !s.settings.dark;
+        report(s.settings.save(&s.conn));
+        ui.global::<Theme>().set_mix(if s.settings.dark { 1.0 } else { 0.0 });
+        show_prefs(&ui, &s);
+    });
+    let words_for = phone.clone();
+    on!(Prefs, on_set_language, |ui, s, index| {
+        s.settings.arabic = index == 0;
+        report(s.settings.save(&s.conn));
+        lang::set_arabic(s.settings.arabic);
+        ui.global::<L>().set_rtl(s.settings.arabic);
+        words_for.set_language(s.settings.arabic);
+        // forget what the phone was told, so the notification is written again
+        s.announced = Session::default();
+        show_prefs(&ui, &s);
+        show_today(&ui, &s);
+        // the list of notes carries words of its own; it reads the state, so ask for it later
+        let weak = ui.as_weak();
+        UiTimer::single_shot(Duration::ZERO, move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.global::<NoteStore>().invoke_search();
+            }
         });
-    }
+    });
+    on!(Prefs, on_goal_step, |ui, s, delta| {
+        s.settings.goal_min = s.settings.goal_min.saturating_add_signed(delta * 15);
+        s.settings = s.settings.clone().clamped();
+        report(s.settings.save(&s.conn));
+        show_prefs(&ui, &s);
+    });
+    on!(Prefs, on_rename, |ui, s, index, name| {
+        let _ = &ui;
+        // not shown back to the field being typed in: trimming would eat the space between words
+        if let Some(slot) = usize::try_from(index).ok().and_then(|i| s.settings.mode_names.get_mut(i)) {
+            *slot = name.as_str().into();
+            s.settings = s.settings.clone().clamped();
+            report(s.settings.save(&s.conn));
+        }
+    });
+    on!(Prefs, on_clear_log, |ui, s| {
+        report(timer::clear_history(&s.conn));
+        show_today(&ui, &s);
+    });
 
     // Whatever the phone remembers from last time is replaced by how things are now.
     {
@@ -275,6 +325,7 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
     show_timer(&ui, &mut state.borrow_mut(), phone.as_ref());
     show_today(&ui, &state.borrow());
     show_tasks(&ui, &state.borrow());
+    show_prefs(&ui, &state.borrow());
 
     crate::notes_ui::wire(&ui, &state);
     crate::stats_ui::wire(&ui, &state);

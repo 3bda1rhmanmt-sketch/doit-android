@@ -14,6 +14,7 @@ struct Desktop {
 }
 
 impl doit::Phone for Desktop {
+    fn set_language(&self, _: bool) {}
     fn keep_awake(&self, _: bool) {}
     fn announce(&self, _: &doit::Session) {}
     fn music(&self, command: &str, value: i32) -> String {

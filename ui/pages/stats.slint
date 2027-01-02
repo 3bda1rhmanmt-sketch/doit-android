@@ -74,13 +74,13 @@ export component StatsPage inherits Scroll {
     gap: 14px;
     pad: 6px;
 
-    Segmented { height: 40px; options: ["يوم", "أسبوع", "شهر"]; current <=> StatsStore.range; chosen => { StatsStore.refresh(); } }
+    Segmented { height: 40px; options: [L.t("Day", "يوم"), L.t("Week", "أسبوع"), L.t("Month", "شهر")]; current <=> StatsStore.range; chosen => { StatsStore.refresh(); } }
     Neu {
         height: 280px;
         VerticalLayout {
             padding: 16px;
             spacing: 8px;
-            Muted { text: "وقت التركيز"; font-size: 12px; }
+            Muted { text: L.t("Focus time", "وقت التركيز"); font-size: 12px; }
             HorizontalLayout {
                 height: 42px;
                 spacing: 10px;
@@ -103,24 +103,24 @@ export component StatsPage inherits Scroll {
     HorizontalLayout {
         height: 108px;
         spacing: 14px;
-        Tile { caption: "المهام المنجزة"; value: StatsStore.completed-total; note: "النهارده: " + StatsStore.completed-today; }
-        Tile { height: 108px; layout-order: L.ord(1); caption: "نسبة الإنجاز"; value: StatsStore.completion-rate + "%"; }
+        Tile { caption: L.t("Tasks done", "المهام المنجزة"); value: StatsStore.completed-total; note: L.t("Today: ", "النهارده: ") + StatsStore.completed-today; }
+        Tile { height: 108px; layout-order: L.ord(1); caption: L.t("Completion rate", "نسبة الإنجاز"); value: StatsStore.completion-rate + "%"; }
     }
     HorizontalLayout {
         height: 92px;
         spacing: 14px;
-        Tile { caption: "جلسات التركيز"; value: StatsStore.sessions; }
-        Tile { layout-order: L.ord(1); caption: "أيام ورا بعض"; value: StatsStore.streak; }
+        Tile { caption: L.t("Focus sessions", "جلسات التركيز"); value: StatsStore.sessions; }
+        Tile { layout-order: L.ord(1); caption: L.t("Day streak", "أيام ورا بعض"); value: StatsStore.streak; }
     }
     Neu {
         height: 200px;
         VerticalLayout {
             padding: 16px;
             spacing: 8px;
-            Heading { text: "المهام اللي خلصت"; height: 22px; }
+            Heading { text: L.t("Completed tasks", "المهام اللي خلصت"); height: 22px; }
             Columns { bars: StatsStore.bars; tasks: true; vertical-stretch: 1; }
         }
     }
-    Tile { caption: "الأسبوع ده"; value: StatsStore.week-focus; note: StatsStore.week-compare; }
-    Tile { caption: "الشهر ده"; value: StatsStore.month-focus; note: StatsStore.month-compare; }
+    Tile { caption: L.t("This week", "الأسبوع ده"); value: StatsStore.week-focus; note: StatsStore.week-compare; }
+    Tile { caption: L.t("This month", "الشهر ده"); value: StatsStore.month-focus; note: StatsStore.month-compare; }
 }

@@ -33,6 +33,18 @@ impl Android {
 }
 
 impl Phone for Android {
+    fn set_language(&self, arabic: bool) {
+        self.java("app.doit.Lang", |env, class, activity| {
+            env.call_static_method(
+                class,
+                "set",
+                "(Landroid/content/Context;Z)V",
+                &[JValue::Object(activity), JValue::Bool(arabic.into())],
+            )?;
+            Ok(())
+        });
+    }
+
     fn keep_awake(&self, on: bool) {
         let flag = WindowManagerFlags::KEEP_SCREEN_ON;
         let none = WindowManagerFlags::empty();

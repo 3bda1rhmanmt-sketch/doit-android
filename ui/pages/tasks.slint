@@ -10,7 +10,7 @@ export component TasksPage inherits VerticalLayout {
         field := Field {
             height: 48px;
             font-size: 15px;
-            placeholder: "مهمة جديدة…";
+            placeholder: L.t("New task…", "مهمة جديدة…");
             horizontal-stretch: 1;
             accepted => { root.add(); }
         }
@@ -18,7 +18,7 @@ export component TasksPage inherits VerticalLayout {
             layout-order: L.ord(1);
             width: 48px; min-height: 48px; primary: true; has-icon: true;
             icon: @image-url("../icons/plus.svg");
-            label: "إضافة";
+            label: L.t("Add", "إضافة");
             clicked => { root.add(); }
         }
     }
@@ -28,7 +28,7 @@ export component TasksPage inherits VerticalLayout {
         // the keyboard stays closed: reopening it at once brings the old word back with it
         field.text = "";
     }
-    Muted { height: 20px; text: TaskStore.items.length == 0 ? "لسه مفيش مهام" : "المتبقي: " + TaskStore.left; font-size: 13px; }
+    Muted { height: 20px; text: TaskStore.items.length == 0 ? L.t("No tasks yet", "لسه مفيش مهام") : L.t("Left: ", "المتبقي: ") + TaskStore.left; font-size: 13px; }
     Scroll {
         vertical-stretch: 1;
         pad: 6px;
@@ -48,7 +48,7 @@ export component TasksPage inherits VerticalLayout {
                 VerticalLayout { layout-order: L.ord(2); alignment: center; Button {
                     width: 40px; min-height: 40px; flat: true; has-icon: true; icon-size: 18px; tint: Theme.text2;
                     icon: @image-url("../icons/trash.svg");
-                    label: "مسح";
+                    label: L.t("Delete", "مسح");
                     clicked => { TaskStore.remove(task.id); }
                 } }
             }
@@ -63,8 +63,8 @@ export component TasksPage inherits VerticalLayout {
             padding-left: 8px;
             padding-right: 16px;
             spacing: 10px;
-            Label { text: "المهمة اتمسحت"; horizontal-stretch: 1; }
-            VerticalLayout { layout-order: L.ord(1); alignment: center; Button { width: 90px; min-height: 36px; text: "تراجع"; tint: Theme.accent2; clicked => { TaskStore.undo(); } } }
+            Label { text: L.t("Task deleted", "المهمة اتمسحت"); horizontal-stretch: 1; }
+            VerticalLayout { layout-order: L.ord(1); alignment: center; Button { width: 90px; min-height: 36px; text: L.t("Undo", "تراجع"); tint: Theme.accent2; clicked => { TaskStore.undo(); } } }
         }
     }
 }

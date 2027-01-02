@@ -35,7 +35,7 @@ component TrackRow inherits Neu {
             Button {
                 width: root.sure ? 84px : 40px; height: 40px; flat: true; has-icon: true; icon-size: 16px;
                 icon: @image-url("../icons/trash.svg"); tint: Theme.strong;
-                text: root.sure ? "تمسحها؟" : ""; label: "مسح";
+                text: root.sure ? L.t("Delete?", "تمسحها؟") : ""; label: L.t("Delete", "مسح");
                 clicked => { if root.sure { MusicStore.run("delete", root.index); } root.sure = !root.sure; }
             }
         }
@@ -59,28 +59,28 @@ export component MusicPage inherits VerticalLayout {
         VerticalLayout {
             padding: 14px;
             spacing: 10px;
-            Label { height: 26px; text: MusicStore.title == "" ? "اختار أغنية" : MusicStore.title; font-size: 16px; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+            Label { height: 26px; text: MusicStore.title == "" ? L.t("Pick a song", "اختار أغنية") : MusicStore.title; font-size: 16px; font-weight: 800; horizontal-alignment: center; overflow: elide; }
             HorizontalLayout {
                 height: 64px;
                 alignment: center;
                 spacing: 24px;
-                VerticalLayout { alignment: center; Button { width: 52px; min-height: 52px; has-icon: true; icon: @image-url("../icons/previous.svg"); label: "السابقة"; clicked => { MusicStore.run("step", -1); } } }
-                Button { width: 64px; height: 64px; primary: true; has-icon: true; icon-size: 24px; icon: MusicStore.playing ? @image-url("../icons/pause.svg") : @image-url("../icons/play.svg"); label: MusicStore.playing ? "وقّف" : "شغّل"; clicked => { MusicStore.run("toggle", 0); } }
-                VerticalLayout { alignment: center; Button { width: 52px; min-height: 52px; has-icon: true; icon: @image-url("../icons/next.svg"); label: "التالية"; clicked => { MusicStore.run("step", 1); } } }
+                VerticalLayout { alignment: center; Button { width: 52px; min-height: 52px; has-icon: true; icon: @image-url("../icons/previous.svg"); label: L.t("Previous", "السابقة"); clicked => { MusicStore.run("step", -1); } } }
+                Button { width: 64px; height: 64px; primary: true; has-icon: true; icon-size: 24px; icon: MusicStore.playing ? @image-url("../icons/pause.svg") : @image-url("../icons/play.svg"); label: MusicStore.playing ? L.t("Pause", "وقّف") : L.t("Play", "شغّل"); clicked => { MusicStore.run("toggle", 0); } }
+                VerticalLayout { alignment: center; Button { width: 52px; min-height: 52px; has-icon: true; icon: @image-url("../icons/next.svg"); label: L.t("Next", "التالية"); clicked => { MusicStore.run("step", 1); } } }
             }
             HorizontalLayout {
                 height: 42px;
                 alignment: space-between;
-                Stepper { height: 42px; value: "الصوت " + MusicStore.volume + "%"; label: "الصوت"; value-width: 82px; step(d) => { MusicStore.run("volume", d * 10); } }
-                Button { layout-order: L.ord(1); width: 88px; height: 40px; active: MusicStore.repeat; text: "كرّرها"; clicked => { MusicStore.run("repeat", 0); } }
+                Stepper { height: 42px; value: L.t("Volume ", "الصوت ") + MusicStore.volume + "%"; label: L.t("Volume", "الصوت"); value-width: 76px; step(d) => { MusicStore.run("volume", d * 10); } }
+                Button { layout-order: L.ord(1); width: 80px; height: 40px; active: MusicStore.repeat; text: L.t("Repeat", "كرّرها"); clicked => { MusicStore.run("repeat", 0); } }
             }
         }
     }
     HorizontalLayout {
         height: 44px;
         spacing: 10px;
-        Muted { text: "الأغاني: " + MusicStore.tracks.length; horizontal-stretch: 1; vertical-alignment: center; horizontal-alignment: L.rtl ? right : left; }
-        Button { layout-order: L.ord(1); width: 136px; min-height: 40px; has-icon: true; icon-size: 14px; icon: @image-url("../icons/plus.svg"); text: "ضيف أغاني"; clicked => { MusicStore.add(); } }
+        Muted { text: L.t("Songs: ", "الأغاني: ") + MusicStore.tracks.length; horizontal-stretch: 1; vertical-alignment: center; horizontal-alignment: L.rtl ? right : left; }
+        Button { layout-order: L.ord(1); width: 136px; min-height: 40px; has-icon: true; icon-size: 14px; icon: @image-url("../icons/plus.svg"); text: L.t("Add songs", "ضيف أغاني"); clicked => { MusicStore.add(); } }
     }
     Scroll {
         vertical-stretch: 1;

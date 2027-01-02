@@ -18,11 +18,11 @@ struct Notes {
 }
 
 fn row(n: &Note) -> NoteRow {
-    let mut meta = n.updated_at.map(|t| format!("{}، {}", lang::day_month(t.date()), t.format("%H:%M"))).unwrap_or_default();
+    let mut meta = n.updated_at.map(|t| format!("{}{} {}", lang::day_month(t.date()), lang::tr(",", "،"), t.format("%H:%M"))).unwrap_or_default();
     if !n.category.is_empty() {
         meta = format!("{}  ·  {meta}", n.category);
     }
-    let title = if n.title.trim().is_empty() { "بدون عنوان".into() } else { n.title.as_str().into() };
+    let title = if n.title.trim().is_empty() { lang::tr("Untitled", "بدون عنوان").into() } else { n.title.as_str().into() };
     NoteRow { id: n.id as i32, title, excerpt: n.excerpt().into(), meta: meta.into(), pinned: n.pinned }
 }
 
@@ -71,10 +71,10 @@ impl Notes {
         };
         if report(notes::save(&self.state.borrow().conn, &note, Local::now().naive_local())).is_none() {
             self.dirty.set(true);
-            store.set_status("ما اتحفظتش".into());
+            store.set_status(lang::tr("Not saved", "ما اتحفظتش").into());
             return;
         }
-        store.set_status("اتحفظت".into());
+        store.set_status(lang::tr("Saved", "اتحفظت").into());
         self.refresh();
     }
 
@@ -113,7 +113,7 @@ impl Notes {
     fn edited(self: &Rc<Self>) {
         let Some(ui) = self.ui.upgrade() else { return };
         self.dirty.set(true);
-        ui.global::<NoteStore>().set_status("بيحفظ…".into());
+        ui.global::<NoteStore>().set_status(lang::tr("Saving…", "بيحفظ…").into());
         self.render();
         let notes = self.clone();
         self.autosave.start(TimerMode::SingleShot, Duration::from_millis(600), move || notes.flush());

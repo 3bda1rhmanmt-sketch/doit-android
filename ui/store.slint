@@ -64,6 +64,19 @@ export global TaskStore {
 
 export global Prefs {
     callback toggle-theme();
+    // 0 Arabic, 1 English
+    in property <int> language;
+    in property <bool> dark;
+    in property <int> goal-min;
+    // the user's own mode names; empty means the usual one
+    in property <string> name-short;
+    in property <string> name-long;
+    in property <string> name-custom;
+    in property <string> name-open;
+    callback set-language(int);
+    callback goal-step(int);
+    callback rename(int, string);
+    callback clear-log();
 }
 
 export struct BarRow { label: string, value: float, text: string, current: bool, tasks: int, tasks-value: float }

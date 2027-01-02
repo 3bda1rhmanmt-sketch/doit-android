@@ -26,7 +26,7 @@ public final class MusicService extends Service {
         MediaSession session = Music.session();
         NotificationManager notes = getSystemService(NotificationManager.class);
         notes.createNotificationChannel(
-                new NotificationChannel("music", "الموسيقى", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel("music", Lang.t(this, "Music", "الموسيقى"), NotificationManager.IMPORTANCE_LOW));
         boolean playing = Music.playing();
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         Notification.MediaStyle style = new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2);
@@ -40,10 +40,10 @@ public final class MusicService extends Service {
                 .setDeleteIntent(send("stop"))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(playing)
-                .addAction(button(android.R.drawable.ic_media_previous, "السابقة", "previous"))
+                .addAction(button(android.R.drawable.ic_media_previous, Lang.t(this, "Previous", "السابقة"), "previous"))
                 .addAction(button(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-                        playing ? "وقّف" : "شغّل", "toggle"))
-                .addAction(button(android.R.drawable.ic_media_next, "التالية", "next"))
+                        playing ? Lang.t(this, "Pause", "وقّف") : Lang.t(this, "Play", "شغّل"), "toggle"))
+                .addAction(button(android.R.drawable.ic_media_next, Lang.t(this, "Next", "التالية"), "next"))
                 .setStyle(style)
                 .build();
         startForeground(ID, note);

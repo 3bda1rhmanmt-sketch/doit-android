@@ -1,5 +1,6 @@
 //! The statistics page.
 use crate::app::{State, report};
+use crate::lang::{arabic, tr};
 use crate::statistics::{self, Bar, Data, Range, Summary, human};
 use crate::{App, BarRow, StatsStore};
 use chrono::{Days, Local, NaiveDate};
@@ -35,6 +36,9 @@ fn delta(now: i64, before: i64) -> (String, bool) {
 }
 
 fn days(count: u32) -> String {
+    if !arabic() {
+        return format!("{count} {}", if count == 1 { "day" } else { "days" });
+    }
     match count {
         1 => "يوم واحد".into(),
         2 => "يومين".into(),
@@ -57,15 +61,15 @@ pub(crate) fn show(ui: &App, state: &State) {
     store.set_month_focus(human(s.month_secs).into());
     let (change, _) = delta(s.week_secs, s.last_week_secs);
     store.set_week_compare(if change.is_empty() {
-        "لسه مفيش تركيز الأسبوع اللي فات".into()
+        tr("No focus last week", "لسه مفيش تركيز الأسبوع اللي فات").into()
     } else {
-        format!("كان {} ({change})", human(s.last_week_secs)).into()
+        format!("{} {} ({change})", tr("Was", "كان"), human(s.last_week_secs)).into()
     });
     let (change, _) = delta(s.month_secs, s.last_month_secs);
     store.set_month_compare(if change.is_empty() {
-        "لسه مفيش تركيز الشهر اللي فات".into()
+        tr("No focus last month", "لسه مفيش تركيز الشهر اللي فات").into()
     } else {
-        format!("كان {} ({change})", human(s.last_month_secs)).into()
+        format!("{} {} ({change})", tr("Was", "كان"), human(s.last_month_secs)).into()
     });
     show_range(ui, &data, &s, today, i64::from(state.goal_min()) * 60);
 }
@@ -85,9 +89,9 @@ fn show_range(ui: &App, data: &Data, s: &Summary, today: NaiveDate, goal: i64) {
     store.set_bars(rows(&bars, scale));
     store.set_goal_line(if bucket_goal > 0 { bucket_goal as f32 / scale as f32 } else { -1.0 });
     store.set_goal_text(match range {
-        Range::Day => "فترات كل 3 ساعات".into(),
-        Range::Week => format!("الخط المتقطع: هدف {} في اليوم", human(goal)).into(),
-        Range::Month => format!("الخط المتقطع: هدف {} في الأسبوع", human(goal * 7)).into(),
+        Range::Day => tr("3-hour blocks", "فترات كل 3 ساعات").into(),
+        Range::Week => format!("{} {} {}", tr("Dashed line: goal of", "الخط المتقطع: هدف"), human(goal), tr("a day", "في اليوم")).into(),
+        Range::Month => format!("{} {} {}", tr("Dashed line: goal of", "الخط المتقطع: هدف"), human(goal * 7), tr("a week", "في الأسبوع")).into(),
     });
     store.set_range_focus(human(total).into());
     let (text, up) = delta(total, before);

@@ -141,4 +141,25 @@ adb exec-out screencap -p > out/added.png
 adb shell run-as app.doit ls files/music >> out/audio.txt 2>&1 || true
 adb shell dumpsys activity activities | grep mResumedActivity >> out/audio.txt || true
 adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep mysong >> out/audio.txt || true
+# Settings: name a mode, switch to English, and check that it survives a restart.
+adb shell am force-stop app.doit
+adb shell am start -n app.doit/android.app.NativeActivity
+sleep 8
+adb shell input tap 105 145
+sleep 4
+adb exec-out screencap -p > out/settings.png
+adb shell input tap 814 916
+sleep 6
+adb shell input text deep
+sleep 3
+adb exec-out screencap -p > out/settings_kb.png
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+adb shell input tap 215 444
+sleep 4
+adb exec-out screencap -p > out/settings_en.png
+adb shell am force-stop app.doit
+adb shell am start -n app.doit/android.app.NativeActivity
+sleep 8
+adb exec-out screencap -p > out/timer_en.png
 adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -150 > out/log.txt || true

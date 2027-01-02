@@ -9,7 +9,7 @@ component NoteList inherits VerticalLayout {
         spacing: 12px;
         Field {
             height: 48px; horizontal-stretch: 1; has-icon: true; icon: @image-url("../icons/search.svg");
-            placeholder: "ابحث في الملاحظات";
+            placeholder: L.t("Search notes", "ابحث في الملاحظات");
             text <=> NoteStore.query;
             edited => { NoteStore.search(); }
         }
@@ -17,11 +17,11 @@ component NoteList inherits VerticalLayout {
             layout-order: L.ord(1);
             width: 48px; min-height: 48px; primary: true; has-icon: true;
             icon: @image-url("../icons/plus.svg");
-            label: "ملاحظة جديدة";
+            label: L.t("New note", "ملاحظة جديدة");
             clicked => { NoteStore.create(); }
         }
     }
-    if NoteStore.rows.length == 0: Muted { height: 24px; text: NoteStore.query == "" ? "لسه مفيش ملاحظات" : "مفيش نتايج"; horizontal-alignment: center; }
+    if NoteStore.rows.length == 0: Muted { height: 24px; text: NoteStore.query == "" ? L.t("No notes yet", "لسه مفيش ملاحظات") : L.t("No results", "مفيش نتايج"); horizontal-alignment: center; }
     Scroll {
         vertical-stretch: 1;
         pad: 6px;
@@ -59,25 +59,25 @@ component Editor inherits VerticalLayout {
     HorizontalLayout {
         height: 44px;
         spacing: 10px;
-        Button { width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/back.svg"); label: "رجوع"; clicked => { root.leave(); } }
+        Button { width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/back.svg"); label: L.t("Back", "رجوع"); clicked => { root.leave(); } }
         Muted { layout-order: L.ord(1); horizontal-stretch: 1; text: NoteStore.status; vertical-alignment: center; }
-        Button { layout-order: L.ord(2); width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/edit.svg"); active: root.details; label: "التفاصيل"; clicked => { keys.focus(); root.details = !root.details; } }
-        Button { layout-order: L.ord(3); width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/pin.svg"); active: NoteStore.pinned; label: "تثبيت"; clicked => { NoteStore.pin(); } }
+        Button { layout-order: L.ord(2); width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/edit.svg"); active: root.details; label: L.t("Details", "التفاصيل"); clicked => { keys.focus(); root.details = !root.details; } }
+        Button { layout-order: L.ord(3); width: 44px; min-height: 44px; has-icon: true; icon: @image-url("../icons/pin.svg"); active: NoteStore.pinned; label: L.t("Pin", "تثبيت"); clicked => { NoteStore.pin(); } }
         Button {
             layout-order: L.ord(4);
             width: NoteStore.confirm-delete ? 104px : 44px; min-height: 44px;
             has-icon: true; icon: @image-url("../icons/trash.svg"); tint: Theme.strong;
-            text: NoteStore.confirm-delete ? "تمسحها؟" : ""; label: "مسح";
+            text: NoteStore.confirm-delete ? L.t("Delete?", "تمسحها؟") : ""; label: L.t("Delete", "مسح");
             clicked => { keys.focus(); NoteStore.remove(); }
         }
     }
-    Field { height: 46px; font-size: 18px; placeholder: "عنوان الملاحظة"; text <=> NoteStore.title; edited => { NoteStore.edited(); } }
-    if root.details: Field { height: 40px; placeholder: "وصف قصير"; text <=> NoteStore.description; edited => { NoteStore.edited(); } }
+    Field { height: 46px; font-size: 18px; placeholder: L.t("Note title", "عنوان الملاحظة"); text <=> NoteStore.title; edited => { NoteStore.edited(); } }
+    if root.details: Field { height: 40px; placeholder: L.t("Short description", "وصف قصير"); text <=> NoteStore.description; edited => { NoteStore.edited(); } }
     if root.details: HorizontalLayout {
         height: 40px;
         spacing: 10px;
-        Field { height: 40px; horizontal-stretch: 1; placeholder: "التصنيف"; text <=> NoteStore.category; edited => { NoteStore.edited(); } }
-        Field { layout-order: L.ord(1); height: 40px; horizontal-stretch: 1; placeholder: "وسوم"; text <=> NoteStore.tags; edited => { NoteStore.edited(); } }
+        Field { height: 40px; horizontal-stretch: 1; placeholder: L.t("Category", "التصنيف"); text <=> NoteStore.category; edited => { NoteStore.edited(); } }
+        Field { layout-order: L.ord(1); height: 40px; horizontal-stretch: 1; placeholder: L.t("Tags", "وسوم"); text <=> NoteStore.tags; edited => { NoteStore.edited(); } }
     }
 
     Rectangle {
@@ -87,7 +87,7 @@ component Editor inherits VerticalLayout {
         width: 100%; height: 100%;
         radius: 20px;
         depth: 3px;
-        Text { x: 14px; y: 12px; width: parent.width - 28px; visible: input.text == "" && input.preedit-text == ""; text: "ابدأ الكتابة… الماركداون شغال هنا."; color: Theme.text2; font-size: 15px; horizontal-alignment: L.rtl ? right : left; }
+        Text { x: 14px; y: 12px; width: parent.width - 28px; visible: input.text == "" && input.preedit-text == ""; text: L.t("Start writing… Markdown works here.", "ابدأ الكتابة… الماركداون شغال هنا."); color: Theme.text2; font-size: 15px; horizontal-alignment: L.rtl ? right : left; }
         flick := Flickable {
             x: 14px; y: 12px; width: parent.width - 28px; height: parent.height - 24px;
             content-width: self.width;
@@ -168,7 +168,7 @@ component Editor inherits VerticalLayout {
         Button {
             layout-order: L.ord(20);
             min-height: 40px; horizontal-stretch: 1; active: NoteStore.previewing;
-            text: NoteStore.previewing ? "كتابة" : "معاينة";
+            text: NoteStore.previewing ? L.t("Write", "كتابة") : L.t("Preview", "معاينة");
             clicked => { keys.focus(); NoteStore.previewing = !NoteStore.previewing; NoteStore.render(); }
         }
     }
