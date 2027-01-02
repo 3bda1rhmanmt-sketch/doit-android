@@ -1,6 +1,6 @@
 //! What DOIT asks of Android itself.
 use crate::{Phone, Session};
-use jni::objects::{JClass, JObject, JValue};
+use jni::objects::{JClass, JObject, JValue, JString};
 use jni::{JNIEnv, JavaVM};
 use slint::android::AndroidApp;
 use slint::android::android_activity::WindowManagerFlags;
@@ -39,6 +39,40 @@ impl Phone for Android {
         let none = WindowManagerFlags::empty();
         let (add, remove) = if on { (flag, none) } else { (none, flag) };
         self.0.set_window_flags(add, remove);
+    }
+
+    fn music(&self, command: &str, value: i32) -> String {
+        let mut answer = String::new();
+        self.java("app.doit.Music", |env, class, activity| {
+            let command = env.new_string(command)?;
+            let state = env
+                .call_static_method(
+                    class,
+                    "run",
+                    "(Landroid/content/Context;Ljava/lang/String;I)Ljava/lang/String;",
+                    &[JValue::Object(activity), JValue::Object(&command), JValue::Int(value)],
+                )?
+                .l()?;
+            answer = env.get_string(&JString::from(state))?.into();
+            Ok(())
+        });
+        answer
+    }
+
+    fn music_stamp(&self) -> i32 {
+        let mut stamp = 0;
+        self.java("app.doit.Music", |env, class, _| {
+            stamp = env.call_static_method(class, "stamp", "()I", &[])?.i()?;
+            Ok(())
+        });
+        stamp
+    }
+
+    fn pick_songs(&self) {
+        self.java("app.doit.Pick", |env, class, activity| {
+            env.call_static_method(class, "open", "(Landroid/app/Activity;)V", &[JValue::Object(activity)])?;
+            Ok(())
+        });
     }
 
     fn announce(&self, session: &Session) {

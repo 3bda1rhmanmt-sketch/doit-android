@@ -13,6 +13,7 @@ pub mod timer;
 mod app;
 mod notes_ui;
 mod stats_ui;
+mod music_ui;
 #[cfg(target_os = "android")]
 mod phone;
 

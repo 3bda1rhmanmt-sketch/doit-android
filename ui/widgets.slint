@@ -215,7 +215,7 @@ export component Segmented inherits Well {
     Neu {
         x: 4px + (L.rtl ? root.options.length - 1 - root.current : root.current) * root.cell;
         y: 4px;
-        visible: root.current >= 0;
+        visible: root.current >= 0 && root.current < root.options.length;
         width: root.cell;
         height: root.height - 8px;
         radius: self.height / 2;

@@ -1,0 +1,92 @@
+import { Theme, L } from "../theme.slint";
+import { Neu, Well, Button, Label, Muted, Stepper, Scroll, Feedback } from "../widgets.slint";
+import { MusicStore } from "../store.slint";
+
+component TrackRow inherits Neu {
+    in property <int> index;
+    in property <string> name;
+    in property <bool> removable;
+    property <bool> current: root.index == MusicStore.current;
+    // the first tap on the bin asks, the second deletes
+    property <bool> sure;
+    height: 56px;
+    radius: 18px;
+    depth: 3px;
+    Timer { interval: 3s; running: root.sure; triggered => { root.sure = false; } }
+    TouchArea { clicked => { Feedback.tick(); MusicStore.run("play", root.index); } }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 8px;
+        spacing: 8px;
+        Label {
+            layout-order: L.ord(0);
+            horizontal-stretch: 1;
+            text: root.name;
+            font-size: 14px;
+            font-weight: root.current ? 800 : 600;
+            color: root.current ? Theme.accent2 : Theme.text;
+            vertical-alignment: center;
+            horizontal-alignment: L.rtl ? right : left;
+            overflow: elide;
+        }
+        if root.removable: VerticalLayout {
+            layout-order: L.ord(1);
+            alignment: center;
+            Button {
+                width: root.sure ? 84px : 40px; height: 40px; flat: true; has-icon: true; icon-size: 16px;
+                icon: @image-url("../icons/trash.svg"); tint: Theme.strong;
+                text: root.sure ? "تمسحها؟" : ""; label: "مسح";
+                clicked => { if root.sure { MusicStore.run("delete", root.index); } root.sure = !root.sure; }
+            }
+        }
+    }
+}
+
+export component MusicPage inherits VerticalLayout {
+    spacing: 12px;
+    callback leave();
+    forward-focus: keys;
+    keys := FocusScope {
+        width: 0px; height: 0px;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.Back || event.text == Key.Escape) { root.leave(); return accept; }
+            reject
+        }
+    }
+    Neu {
+        height: 196px;
+        VerticalLayout {
+            padding: 14px;
+            spacing: 10px;
+            Label { height: 26px; text: MusicStore.title == "" ? "اختار أغنية" : MusicStore.title; font-size: 16px; font-weight: 800; horizontal-alignment: center; overflow: elide; }
+            HorizontalLayout {
+                height: 64px;
+                alignment: center;
+                spacing: 24px;
+                VerticalLayout { alignment: center; Button { width: 52px; min-height: 52px; has-icon: true; icon: @image-url("../icons/previous.svg"); label: "السابقة"; clicked => { MusicStore.run("step", -1); } } }
+                Button { width: 64px; height: 64px; primary: true; has-icon: true; icon-size: 24px; icon: MusicStore.playing ? @image-url("../icons/pause.svg") : @image-url("../icons/play.svg"); label: MusicStore.playing ? "وقّف" : "شغّل"; clicked => { MusicStore.run("toggle", 0); } }
+                VerticalLayout { alignment: center; Button { width: 52px; min-height: 52px; has-icon: true; icon: @image-url("../icons/next.svg"); label: "التالية"; clicked => { MusicStore.run("step", 1); } } }
+            }
+            HorizontalLayout {
+                height: 42px;
+                alignment: space-between;
+                Stepper { height: 42px; value: "الصوت " + MusicStore.volume + "%"; label: "الصوت"; value-width: 82px; step(d) => { MusicStore.run("volume", d * 10); } }
+                Button { layout-order: L.ord(1); width: 88px; height: 40px; active: MusicStore.repeat; text: "كرّرها"; clicked => { MusicStore.run("repeat", 0); } }
+            }
+        }
+    }
+    HorizontalLayout {
+        height: 44px;
+        spacing: 10px;
+        Muted { text: "الأغاني: " + MusicStore.tracks.length; horizontal-stretch: 1; vertical-alignment: center; horizontal-alignment: L.rtl ? right : left; }
+        Button { layout-order: L.ord(1); width: 136px; min-height: 40px; has-icon: true; icon-size: 14px; icon: @image-url("../icons/plus.svg"); text: "ضيف أغاني"; clicked => { MusicStore.add(); } }
+    }
+    Scroll {
+        vertical-stretch: 1;
+        gap: 10px;
+        pad: 4px;
+        for track[i] in MusicStore.tracks: TrackRow { index: i; name: track.name; removable: track.removable; }
+        Muted { text: "Time to Think — Purrple Cat (CC BY-SA 3.0)"; font-size: 11px; horizontal-alignment: center; }
+    }
+}

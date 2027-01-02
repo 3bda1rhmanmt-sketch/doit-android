@@ -96,4 +96,28 @@ adb exec-out screencap -p > out/running.png
 sleep 70
 adb shell pidof app.doit > out/pid.txt || echo closed > out/pid.txt
 adb exec-out screencap -p > out/done.png
-adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -100 > out/log.txt || true
+# Music: the page, playing with the app in the background, and adding a song.
+adb push android/app/src/main/assets/music/Rain.mp3 /sdcard/Download/mysong.mp3
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/mysong.mp3
+adb shell cmd statusbar collapse
+adb shell am start -n app.doit/android.app.NativeActivity
+sleep 5
+adb shell input tap 271 145
+sleep 4
+adb exec-out screencap -p > out/music.png
+adb shell input tap 540 455
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+adb shell dumpsys audio | grep -E 'u/pid:|state:' | head -20 > out/audio.txt
+adb shell dumpsys activity services app.doit | grep -E 'ServiceRecord|isForeground' >> out/audio.txt
+adb shell cmd statusbar expand-notifications
+sleep 3
+adb exec-out screencap -p > out/playing.png
+adb shell cmd statusbar collapse
+adb shell am start -n app.doit/android.app.NativeActivity
+sleep 4
+adb shell input tap 845 760
+sleep 6
+adb exec-out screencap -p > out/pick.png
+adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -150 > out/log.txt || true

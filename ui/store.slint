@@ -88,3 +88,17 @@ export global StatsStore {
     in property <string> month-compare;
     callback refresh();
 }
+
+export struct Track { name: string, removable: bool }
+
+export global MusicStore {
+    in property <[Track]> tracks;
+    in property <int> current: -1;
+    in property <string> title;
+    in property <bool> playing;
+    in property <bool> repeat;
+    in property <int> volume: 60;
+    // play(i), toggle, step(±1), repeat, volume(±n), delete(i)
+    callback run(string, int);
+    callback add();
+}

@@ -17,6 +17,12 @@ pub trait Phone {
     fn keep_awake(&self, on: bool);
     /// The running session changed: arrange its end alarm and notification, or remove them.
     fn announce(&self, session: &Session);
+    /// Runs a command of the music player and answers with its state (see `music_ui`).
+    fn music(&self, command: &str, value: i32) -> String;
+    /// Changes whenever the songs or what is playing do.
+    fn music_stamp(&self) -> i32;
+    /// Asks the user for songs to add.
+    fn pick_songs(&self);
 }
 
 /// A running session in wall-clock milliseconds; both times are zero when nothing runs.
@@ -272,6 +278,7 @@ pub fn run(path: &Path, phone: impl Phone + 'static) -> std::result::Result<(), 
 
     crate::notes_ui::wire(&ui, &state);
     crate::stats_ui::wire(&ui, &state);
+    let _music = crate::music_ui::wire(&ui, &phone);
 
     // Four looks a second keep the seconds honest without costing anything.
     let tick = UiTimer::default();
