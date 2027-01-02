@@ -130,9 +130,15 @@ press() {
 # nothing is "recent" on a fresh emulator: go to the downloads
 press 'content-desc="Show roots"' || true
 press 'text="Downloads"' || true
+sleep 4
 press 'text="mysong' || true
+adb shell dumpsys activity activities | grep mResumedActivity >> out/audio.txt || true
+press 'mysong.mp3' || true
 # a picker for several files waits for its own confirm button
 press 'text="(Open|Select|OPEN|SELECT)"' || true
 sleep 5
 adb exec-out screencap -p > out/added.png
+adb shell run-as app.doit ls files/music >> out/audio.txt 2>&1 || true
+adb shell dumpsys activity activities | grep mResumedActivity >> out/audio.txt || true
+adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep mysong >> out/audio.txt || true
 adb logcat -d | grep -iE 'doit|slint|fatal|panic|AndroidRuntime' | tail -150 > out/log.txt || true
